@@ -1,4 +1,4 @@
-const CACHE_NAME = 'defensas-pwa-v7';
+const CACHE_NAME = 'defensas-pwa-v8';
 const APP_FILES = ['./','./index.html','./manifest.webmanifest','./icon.svg'];
 const PDFJS_FILES = [
  'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs',
@@ -25,6 +25,14 @@ self.addEventListener('fetch',event=>{
  if(url.origin===self.location.origin||url.hostname==='cdn.jsdelivr.net'){
   event.respondWith((async()=>{
    const cache=await caches.open(CACHE_NAME);
+   const isPawMart=url.pathname.includes('/paw-mart/');
+   if(isPawMart){
+    try{
+     const response=await fetch(event.request,{cache:'no-store'});
+     if(response&&(response.ok||response.type==='opaque'))cache.put(event.request,response.clone()).catch(()=>{});
+     return response;
+    }catch(err){return await cache.match(event.request)||Response.error()}
+   }
    const cached=await cache.match(event.request);
    if(cached)return cached;
    try{

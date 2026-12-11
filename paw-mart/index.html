@@ -118,6 +118,31 @@
  #cats .cat h3{font-size:21px !important}
  #cats .cat button{font-size:12px !important;padding:8px 11px !important}
 }
+
+/* Centro de ayuda: ventana adaptable y cierre siempre visible */
+#helpModal{overflow-y:auto;align-items:flex-start;padding:clamp(10px,3vh,28px) 14px}
+#helpModal .helpBox{
+ position:relative;width:min(760px,100%);max-height:calc(100dvh - 32px);
+ overflow-y:auto;overscroll-behavior:contain;padding:34px 34px 28px;
+ margin:auto;border-radius:20px;
+}
+#helpModal .helpBox> .close{
+ position:absolute;top:12px;right:12px;float:none;
+ display:grid;place-items:center;width:48px;height:48px;
+ border:2px solid #063d2b;border-radius:50%;
+ background:#063d2b;color:#fff;font-size:34px;line-height:1;
+ font-weight:800;box-shadow:0 3px 12px #0003;z-index:5;cursor:pointer;
+}
+#helpModal .helpBox>h2{padding-right:54px;margin-bottom:12px}
+#helpModal .helpBox .aboutLead{padding-right:22px}
+#helpModal .helpBox textarea{box-sizing:border-box;width:100%;min-height:120px;resize:vertical;padding:12px;border:1px solid #d8dfd9;border-radius:10px;margin:7px 0 12px;font:inherit}
+#helpModal .helpBox label{display:block;margin-top:8px}
+@media(max-width:600px){
+ #helpModal{padding:8px}
+ #helpModal .helpBox{max-height:calc(100dvh - 16px);padding:26px 18px 22px;border-radius:16px}
+ #helpModal .helpBox> .close{top:8px;right:8px;width:46px;height:46px;font-size:33px}
+ #helpModal .helpBox>h2{padding-right:48px}
+}
 </style></head><body>
 <div class="top"><span>🚚 Envío gratis en compras sobre $49.000</span><span><button class="helpLink" onclick="openHelp()">Centro de ayuda</button></span></div>
 <header class="nav"><div class="logo">🐾 Paw Mart<small>Outlet Veterinario</small></div><nav class="links"><button onclick="scrollToShop()">Tienda⌄</button><button onclick="document.getElementById('cats').scrollIntoView()">Animales⌄</button><button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Categorías</button><button onclick="scrollToShop()">Marcas</button><button onclick="scrollToShop()">Ofertas 🔥</button><button onclick="showAbout()">Sobre nosotros</button></nav><input class="search" id="search" placeholder="Buscar productos..." oninput="render()"><button class="navbtn" onclick="openAccount()">♙ Cuenta</button><button class="navbtn" onclick="showCart()">🛒 Carrito <b id="count">0</b></button></header>
@@ -169,7 +194,14 @@ function showAbout(){document.getElementById('aboutModal').classList.add('show')
 function showInfo(){document.getElementById('infoModal').classList.add('show')}
 function openAuth(r){role=r;mode='login';document.getElementById('authTitle').textContent=r==='seller'?'Acceso para vendedores':'Tu cuenta Paw Mart';document.getElementById('authDesc').textContent=r==='seller'?'Administra tus publicaciones, lotes y pedidos.':'Compra, guarda favoritos y revisa tus pedidos.';setMode('login');document.getElementById('auth').classList.add('show')}
 function setMode(m){mode=m;document.getElementById('loginTab').classList.toggle('active',m==='login');document.getElementById('regTab').classList.toggle('active',m==='register');document.getElementById('nameWrap').style.display=m==='register'?'block':'none';document.getElementById('bizWrap').style.display=m==='register'&&role==='seller'?'block':'none';document.getElementById('authAction').textContent=m==='login'?'Iniciar sesión':'Crear cuenta'}
-function authSubmit(e){e.preventDefault();const accountEmail=document.getElementById('email').value.trim().toLowerCase();localStorage.setItem('pawMartSession',JSON.stringify({role:role,email:accountEmail}));closeModal('auth');document.getElementById('store').style.display='none';document.getElementById('dashboard').classList.add('show');document.getElementById('dashTitle').textContent=role==='seller'?'Panel del vendedor':'Mi cuenta';document.getElementById('dashSubtitle').textContent=(mode==='register'?'Cuenta de demostración creada':'Sesión de demostración')+' · '+accountEmail;document.getElementById('sellerPanel').style.display=role==='seller'?'block':'none';document.getElementById('buyerPanel').style.display=role==='buyer'?'block':'none';document.getElementById('sellerMenu').style.display=role==='seller'?'block':'none';renderProfileCases();window.scrollTo(0,0)}
+function authSubmit(e){e.preventDefault();const accountEmail=document.getElementById('email').value.trim().toLowerCase();localStorage.setItem('pawMartSession',JSON.stringify({role:role,email:accountEmail}));closeModal('auth');document.getElementById('store').style.display='none';document.getElementById('dashboard').classList.add('show');document.getElementById('dashTitle').textContent=role==='seller'?'Panel del vendedor':'Mi cuenta';document.getElementById('dashSubtitle').textContent=(mode==='register'?'Cuenta de demostración creada':'Sesión de demostración')+' · '+accountEmail;document.getElementById('sellerPanel').style.display=role==='seller'?'block':'none';document.getElementById('buy
+// Cerrar el modal superior con Escape, incluido el Centro de ayuda.
+document.addEventListener('keydown',function(event){
+ if(event.key!=='Escape')return;
+ const openModals=Array.from(document.querySelectorAll('.modal.show'));
+ if(openModals.length)closeModal(openModals[openModals.length-1].id);
+});
+erPanel').style.display=role==='buyer'?'block':'none';document.getElementById('sellerMenu').style.display=role==='seller'?'block':'none';renderProfileCases();window.scrollTo(0,0)}
 function addProduct(e){e.preventDefault();let d=document.getElementById('pe').value;if(new Date(d+'T00:00:00')<new Date()){document.getElementById('sellerMessage').textContent='No se puede publicar un producto vencido.';return}products.unshift({name:document.getElementById('pn').value,cat:document.getElementById('pc').value,species:document.getElementById('pc').value==='No convencionales'?'':document.getElementById('pc').value,type:document.getElementById('pt').value,stage:document.getElementById('pa').value,price:+document.getElementById('pp').value,old:+document.getElementById('pp').value*1.2,exp:d,lot:document.getElementById('pl').value,stock:+document.getElementById('ps').value,icon:'📦'});document.getElementById('sellerMessage').textContent='Producto agregado al catálogo de esta demostración.';e.target.reset();render()}
 function dashboardHome(){window.scrollTo(0,0)}function logout(){document.getElementById('dashboard').classList.remove('show');document.getElementById('store').style.display='block';window.scrollTo(0,0)}function closeModal(id){document.getElementById(id).classList.remove('show')}render();
 </script></body></html>

@@ -18,11 +18,11 @@
 <script type="module">
 const v='4.10.38',base='https://cdn.jsdelivr.net/npm/pdfjs-dist@'+v+'/build/';
 let pdfjs;try{pdfjs=await import(base+'pdf.mjs');pdfjs.GlobalWorkerOptions.workerSrc=base+'pdf.worker.mjs'}catch(e){document.getElementById('message').textContent='No se pudo cargar el visor PDF. Abre la aplicación con Internet y recarga.';throw e}
-const $=id=>document.getElementById(id);let doc=null,total=600,left=600,mode='idle',started=false,timer=null,count=null,deadline=0,ctx=null,drag=false,dragging=false,origin={};
+const $=id=>document.getElementById(id);let doc=null,total=600,left=600,mode='idle',started=false,timer=null,count=null,deadline=0,countdownRemaining=0,ctx=null,drag=false,dragging=false,origin={};
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const dur=()=>Math.max(60,Math.min(10800,Math.round(Number($('duration').value||10)*60)));
 function state(){let p=left/total*100,y=+ $('yellow').value||50,r=+ $('red').value||10;if(r>=y){r=Math.max(1,y-1);$('red').value=r}return left<=0?'red':p<=r?'red':p<=y?'yellow':'green'}
-function paint(){let s=state(),t=fmt(left),label=s==='red'?'ROJO · TIEMPO AGOTADO':s==='yellow'?'AMARILLO · PREPARAR CIERRE':'VERDE · EN TIEMPO';$('timerCard').className='timer '+(s==='green'?'':s);$('timer').textContent=t;$('traffic').textContent=label;$('floating').className='float '+(s==='green'?'':s);$('floatTime').textContent=t;$('floatTraffic').textContent=label;$('floatLabel').textContent=mode==='countdown'?'COMIENZA EN':'TIEMPO RESTANTE';$('pause').disabled=!['running','countdown'].includes(mode);$('start').disabled=['running','countdown'].includes(mode);$('start').textContent=started?'▶ Reanudar':'▶ Iniciar presentación'}
+function paint(){let s=state(),t=mode==='countdown'?String(countdownRemaining):fmt(left),label=s==='red'?'ROJO · TIEMPO AGOTADO':s==='yellow'?'AMARILLO · PREPARAR CIERRE':'VERDE · EN TIEMPO';$('timerCard').className='timer '+(s==='green'?'':s);$('timer').textContent=t;$('traffic').textContent=mode==='countdown'?'PREPARADOS':label;$('floating').className='float '+(s==='green'?'':s);$('floatTime').textContent=t;$('floatTraffic').textContent=mode==='countdown'?'PREPARADOS':label;$('timerLabel').textContent=mode==='countdown'?'COMIENZA EN':'TIEMPO RESTANTE';$('floatLabel').textContent=mode==='countdown'?'COMIENZA EN':'TIEMPO RESTANTE';$('pause').disabled=!['running','countdown'].includes(mode);$('start').disabled=['running','countdown'].includes(mode);$('start').textContent=started?'▶ Reanudar':'▶ Iniciar presentación'}
 function stop(){clearInterval(timer);clearInterval(count);timer=count=null}
 function alarm(){if(!$('sound').checked)return;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume();let now=ctx.currentTime;for(let i=0;i<10;i++){let t=now+i*.5,o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=i%2?660:880;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.38,t+.025);g.gain.setValueAtTime(.38,t+.39);g.gain.exponentialRampToValueAtTime(.0001,t+.47);o.start(t);o.stop(t+.48)}}catch(e){}}
 function tick(){left=Math.max(0,(deadline-Date.now())/1000);paint();if(left<=0){stop();mode='finished';started=true;paint();$('message').textContent='Tiempo finalizado.';alarm()}}
@@ -32,10 +32,9 @@ $('app').classList.add('presenting');
 let fullscreenRequest=null;
 if(!document.fullscreenElement&&$('viewer').requestFullscreen){try{fullscreenRequest=$('viewer').requestFullscreen()}catch(e){}}
 if(started&&left>0){begin();if(fullscreenRequest)fullscreenRequest.catch(()=>{});return}
-stop();total=dur();left=total;let n=Math.max(1,+$('countdown').value||10);mode='countdown';started=false;
-$('timerLabel').textContent='COMIENZA EN';$('floatLabel').textContent='COMIENZA EN';
-$('timer').textContent=n;$('floatTime').textContent=n;$('message').textContent='Preparados…';paint();
-count=setInterval(()=>{n--;let shown=Math.max(0,n);$('timer').textContent=shown;$('floatTime').textContent=shown;$('timerLabel').textContent='COMIENZA EN';$('floatLabel').textContent='COMIENZA EN';if(n<=0){clearInterval(count);count=null;$('timerLabel').textContent='TIEMPO RESTANTE';$('floatLabel').textContent='TIEMPO RESTANTE';begin()}},1000);
+stop();total=dur();left=total;countdownRemaining=Math.max(1,+$('countdown').value||10);mode='countdown';started=false;
+$('message').textContent='Preparados…';paint();
+count=setInterval(()=>{countdownRemaining--;if(countdownRemaining<=0){clearInterval(count);count=null;countdownRemaining=0;mode='running';$('timerLabel').textContent='TIEMPO RESTANTE';$('floatLabel').textContent='TIEMPO RESTANTE';begin()}else{paint()}},1000);
 if(fullscreenRequest)fullscreenRequest.catch(()=>{});
 }
 $('start').onclick=start;$('pause').onclick=()=>{if(mode==='countdown'){stop();mode='paused';started=false;left=dur()}else if(mode==='running'){left=Math.max(0,(deadline-Date.now())/1000);stop();mode='paused'}else return;paint();$('message').textContent='Temporizador pausado.'};

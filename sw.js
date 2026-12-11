@@ -1,4 +1,4 @@
-const CACHE_NAME = 'defensas-pwa-v2';
+const CACHE_NAME = 'defensas-pwa-v3';
 const APP_FILES = ['./','./index.html','./manifest.webmanifest','./icon.svg'];
 const PDFJS_FILES = [
  'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs',

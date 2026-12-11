@@ -65,6 +65,59 @@
 #cats .cat:nth-child(3){background-position:center,100% 100% !important}
 @media(max-width:850px){.heroPhoto{background-size:auto 100% !important;background-position:center center !important}}
 @media(max-width:480px){.heroPhoto{background-size:auto 100% !important;background-position:center center !important}}
+
+/* Clasificación de animales: tarjetas horizontales como el diseño de referencia */
+#cats .categories{
+ display:grid !important;
+ grid-template-columns:1fr 1fr 1.35fr !important;
+ gap:14px !important;
+ align-items:stretch !important;
+}
+#cats .cat{
+ height:clamp(142px,13.7vw,170px) !important;
+ min-height:142px !important;
+ display:flex !important;
+ align-items:center !important;
+ justify-content:flex-end !important;
+ padding:14px 16px !important;
+ border-radius:18px !important;
+ background-size:100% 100%,400% 100% !important;
+ background-repeat:no-repeat !important;
+}
+#cats .cat .copy{
+ width:56% !important;
+ max-width:56% !important;
+ background:transparent !important;
+ border-radius:0 !important;
+ padding:8px 4px !important;
+ text-align:center !important;
+}
+#cats .cat h3{
+ color:#063d2b !important;
+ font-size:clamp(18px,2vw,25px) !important;
+ line-height:1.08 !important;
+ margin:0 0 12px !important;
+}
+#cats .cat button{
+ background:#fff !important;
+ color:#17251e !important;
+ border-radius:24px !important;
+ padding:9px 13px !important;
+ font-size:13px !important;
+ font-weight:800 !important;
+ box-shadow:0 2px 5px #00000012 !important;
+ white-space:nowrap !important;
+}
+@media(max-width:850px){
+ #cats .categories{grid-template-columns:1fr !important;gap:12px !important}
+ #cats .cat{height:170px !important;max-width:100% !important}
+ #cats .cat .copy{width:52% !important;max-width:52% !important}
+}
+@media(max-width:480px){
+ #cats .cat{height:150px !important;min-height:150px !important;padding:10px !important}
+ #cats .cat h3{font-size:21px !important}
+ #cats .cat button{font-size:12px !important;padding:8px 11px !important}
+}
 </style></head><body>
 <div class="top"><span>🚚 Envío gratis en compras sobre $49.000</span><span><button class="helpLink" onclick="openHelp()">Centro de ayuda</button></span></div>
 <header class="nav"><div class="logo">🐾 Paw Mart<small>Outlet Veterinario</small></div><nav class="links"><button onclick="scrollToShop()">Tienda⌄</button><button onclick="document.getElementById('cats').scrollIntoView()">Animales⌄</button><button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Categorías</button><button onclick="scrollToShop()">Marcas</button><button onclick="scrollToShop()">Ofertas 🔥</button><button onclick="showAbout()">Sobre nosotros</button></nav><input class="search" id="search" placeholder="Buscar productos..." oninput="render()"><button class="navbtn" onclick="openAccount()">♙ Cuenta</button><button class="navbtn" onclick="showCart()">🛒 Carrito <b id="count">0</b></button></header>

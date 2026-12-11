@@ -1,0 +1,32 @@
+CONTROL DE DEFENSAS DE TESIS — ANDROID (PWA)
+
+INCLUYE
+- Aplicación web instalable en Android.
+- Visor PDF integrado con selección de archivos desde el teléfono.
+- Temporizador predeterminado de 10 minutos.
+- Cuenta regresiva inicial de 10 segundos.
+- Semáforo configurable: amarillo al 50% y rojo al 10%.
+- Iniciar, pausar, reanudar y reiniciar.
+- Alarma sonora de aproximadamente 5 segundos.
+- Pantalla completa y controles táctiles.
+- Caché para volver a abrir la aplicación sin conexión después de la primera carga.
+
+INSTALACIÓN
+1. Publica todo el contenido de esta carpeta en un hosting HTTPS.
+2. Abre la dirección HTTPS en Google Chrome desde Android.
+3. En Chrome, pulsa ⋮ y selecciona "Instalar aplicación" o "Agregar a pantalla principal".
+4. Abre el ícono "Defensas".
+
+USO
+1. Pulsa "Cargar PDF" y selecciona el archivo desde el teléfono.
+2. Configura la duración y los umbrales si es necesario.
+3. Pulsa "Iniciar presentación".
+4. Para mover el PDF, activa "Mover PDF" y arrastra con el dedo.
+
+SIN CONEXIÓN
+La primera apertura requiere Internet para cargar PDF.js y registrar la PWA. El service worker guarda la aplicación y trata de guardar el motor PDF. Los PDF se seleccionan localmente y no se envían a un servidor.
+
+NOTAS
+- La alarma depende del volumen multimedia del teléfono y de que no esté silenciado o en No molestar.
+- Mantén la aplicación abierta durante la defensa.
+- El proyecto usa PDF.js 4.10.38 desde jsDelivr, con pdf.mjs y pdf.worker.mjs.

@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "Control de Defensas de Tesis",
+  "short_name": "Defensas",
+  "description": "Presentación PDF con cronómetro, semáforo y alarma.",
+  "lang": "es-CL",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#edf1f5",
+  "theme_color": "#17212b",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

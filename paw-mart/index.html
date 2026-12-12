@@ -533,6 +533,20 @@
  margin:0!important;
 }
 
+
+
+/* Regla final de portada: prevalece sobre estilos antiguos y evita volver al SVG vectorial */
+.hero .heroPhoto{
+ background-image:url('./Grupo%20kawaii%20de%20mascotas%20y%20amigos.png?v=3') !important;
+ background-color:#edf2e6 !important;
+ background-size:cover !important;
+ background-position:center center !important;
+ background-repeat:no-repeat !important;
+}
+.hero .heroPhoto:before,.hero .heroPhoto:after{
+ content:none !important;
+ display:none !important;
+}
 </style></head><body>
 <div class="top"><span>🚚 Envío gratis en compras sobre $49.000</span><span><button class="helpLink" onclick="openHelp()">Centro de ayuda</button></span></div>
 <header class="nav"><div class="logo">🐾 Paw Mart<small>Outlet Veterinario</small></div><nav class="links"><button onclick="scrollToShop()">Tienda⌄</button><button onclick="document.getElementById('cats').scrollIntoView()">Animales⌄</button><button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Categorías</button><button onclick="scrollToShop()">Marcas</button><button onclick="scrollToShop()">Ofertas 🔥</button><button onclick="showAbout()">Sobre nosotros</button></nav><input class="search" id="search" placeholder="Buscar productos..." oninput="render()"><button class="navbtn" onclick="openAccount()">♙ Cuenta</button><button class="navbtn" onclick="showCart()">🛒 Carrito <b id="count">0</b></button></header>

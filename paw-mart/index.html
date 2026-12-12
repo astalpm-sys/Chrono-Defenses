@@ -58,8 +58,8 @@
 
  .roleChoices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 8px}.roleChoices button{min-height:76px;font-size:16px}.aboutBox{max-height:85vh;overflow:auto;width:min(620px,100%);line-height:1.5}.aboutBox h3{color:var(--g);margin:18px 0 5px}.aboutBox p{margin:6px 0 10px}.aboutBox ul{padding-left:22px}.aboutLead{font-size:17px;font-weight:700;color:var(--g)}@media(max-width:480px){.roleChoices{grid-template-columns:1fr}.roleChoices button{min-height:58px}.aboutBox{padding:22px;max-height:88vh}}
 /* Fotografías reales aportadas: portada y tarjetas de mascotas */
-.heroPhoto{background-image:url('paw-mart-animals.webp') !important;background-size:cover !important;background-position:center center !important;background-repeat:no-repeat !important}
-#cats .cat{background-image:linear-gradient(90deg,transparent 18%,#fff5e8dd 72%),url('paw-mart-animals.webp') !important;background-size:100% 100%,300% 333.33% !important;background-repeat:no-repeat !important}
+.heroPhoto{background-image:none !important;background-size:cover !important;background-position:center center !important;background-repeat:no-repeat !important}
+#cats .cat{background-image:linear-gradient(90deg,transparent 18%,#fff5e8dd 72%),none !important;background-size:100% 100%,300% 333.33% !important;background-repeat:no-repeat !important}
 #cats .cat:nth-child(1){background-position:center,0% 100% !important}
 #cats .cat:nth-child(2){background-position:center,50% 100% !important}
 #cats .cat:nth-child(3){background-position:center,100% 100% !important}
@@ -147,7 +147,7 @@
 /* Corrección definitiva: imagen original en portada y fondos independientes para categorías */
 .heroPhoto{background-image:none !important;background-size:cover !important;background-position:center center !important;background-repeat:no-repeat !important}
 #cats .cat{background-size:cover !important;background-repeat:no-repeat !important}
-#cats .cat:nth-child(1){background-image:url('dog-category.webp') !important;background-position:center center !important}
+#cats .cat:nth-child(1){background-image:none !important;background-position:center center !important}
 #cats .cat:nth-child(2){background-image:none !important;background-size:400% 100% !important;background-position:33.33% center !important}
 #cats .cat:nth-child(3){background-image:none !important;background-size:400% 100% !important;background-position:66.66% center !important}
 .familyProof{display:flex !important;align-items:center !important;gap:14px !important;margin-top:18px !important}
@@ -184,7 +184,7 @@
 .heroPhoto{background-image:none !important;background-size:cover !important;background-position:center center !important;background-repeat:no-repeat !important}
 
 /* URL definitiva de portada: el archivo se sirve como JPEG real */
-.heroPhoto{background-image:url('./paw-mart-cover-pets.jpg?v=2') !important;background-size:cover !important;background-position:center center !important;background-repeat:no-repeat !important}
+.heroPhoto{background-image:none !important;background-size:cover !important;background-position:center center !important;background-repeat:no-repeat !important}
 #helpModal .helpBox>button.close{position:fixed !important;top:14px !important;right:14px !important;z-index:999999 !important;display:flex !important;visibility:visible !important;opacity:1 !important;align-items:center !important;justify-content:center !important;width:54px !important;height:54px !important;min-width:54px !important;background:#063d2b !important;color:#fff !important;border:3px solid #fff !important;border-radius:50% !important;font-size:40px !important;font-weight:900 !important;line-height:1 !important;box-shadow:0 5px 20px #0009 !important;cursor:pointer !important}
 
 /* Paw Mart: ilustraciones genéricas; no utilizar fotografías personales */
@@ -244,6 +244,23 @@
   .cat:before{width:88px;height:88px;flex-basis:88px;font-size:60px;border-radius:22px}
   .cat .copy{max-width:60%;padding:10px!important}
   .cat h3{font-size:21px!important}
+}
+
+
+/* Paw Mart: mantener las tarjetas sin fotografías personales ni fondos de imagen */
+.heroPhoto{
+ background-image:linear-gradient(135deg,#f8e8d5,#f1f5e9 55%,#e5efe7)!important;
+ background-size:cover!important;
+ background-position:center!important;
+}
+#cats .categories .cat,
+#cats .categories .cat:nth-child(1),
+#cats .categories .cat:nth-child(2),
+#cats .categories .cat:nth-child(3){
+ background-image:linear-gradient(135deg,#fff3e5,#eef4ec)!important;
+ background-size:cover!important;
+ background-position:center!important;
+ background-repeat:no-repeat!important;
 }
 
 </style></head><body>

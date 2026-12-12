@@ -263,6 +263,16 @@
  background-repeat:no-repeat!important;
 }
 
+
+/* Paw Mart: no mostrar iconos de animales en las tarjetas informativas */
+#about .cat::before,
+#about .cat:nth-child(1)::before,
+#about .cat:nth-child(2)::before,
+#about .cat:nth-child(3)::before{
+ content:none!important;
+ display:none!important;
+}
+
 </style></head><body>
 <div class="top"><span>🚚 Envío gratis en compras sobre $49.000</span><span><button class="helpLink" onclick="openHelp()">Centro de ayuda</button></span></div>
 <header class="nav"><div class="logo">🐾 Paw Mart<small>Outlet Veterinario</small></div><nav class="links"><button onclick="scrollToShop()">Tienda⌄</button><button onclick="document.getElementById('cats').scrollIntoView()">Animales⌄</button><button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Categorías</button><button onclick="scrollToShop()">Marcas</button><button onclick="scrollToShop()">Ofertas 🔥</button><button onclick="showAbout()">Sobre nosotros</button></nav><input class="search" id="search" placeholder="Buscar productos..." oninput="render()"><button class="navbtn" onclick="openAccount()">♙ Cuenta</button><button class="navbtn" onclick="showCart()">🛒 Carrito <b id="count">0</b></button></header>

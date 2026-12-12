@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1357 764" role="img" aria-label="Ilustraciones vectoriales de perro, gato, cacatúa, cobayo, tortuga y erizo">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f8f0df"/><stop offset="1" stop-color="#e4f0dc"/></linearGradient>
+ <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff9e9" stop-opacity=".8"/><stop offset="1" stop-color="#dcebcf" stop-opacity=".25"/></linearGradient>
+</defs>
+<rect width="1357" height="764" fill="url(#bg)"/>
+<path d="M0 470Q230 370 430 455T850 430T1357 380V764H0Z" fill="url(#sun)"/>
+<!-- foliage -->
+<g fill="#7fa64b"><path d="M55 420Q35 300 115 235Q130 330 55 420Z"/><path d="M92 410Q105 280 220 250Q190 355 92 410Z"/><path d="M1220 350Q1170 220 1230 105Q1290 235 1220 350Z"/><path d="M1260 365Q1290 215 1350 190Q1350 310 1260 365Z"/></g>
+<g stroke="#8b6037" stroke-width="13" fill="none" stroke-linecap="round"><path d="M35 520Q130 380 225 290"/><path d="M1250 430Q1280 330 1350 270"/></g>
+<!-- bird -->
+<g transform="translate(145 130)">
+ <path d="M95 220Q40 260 20 355Q95 325 150 270Z" fill="#5d6265"/>
+ <path d="M90 215Q125 100 205 90Q265 115 245 215Q230 300 150 315Q95 300 90 215Z" fill="#777f83"/>
+ <path d="M140 130Q105 35 170 0Q220 58 205 125Q180 155 140 130Z" fill="#f7d54b"/>
+ <path d="M155 125Q130 70 155 42Q180 82 180 130Z" fill="#f5c92d"/>
+ <path d="M215 145Q260 120 270 150L225 180Z" fill="#e3a34b"/>
+ <circle cx="205" cy="145" r="10" fill="#202a25"/><circle cx="208" cy="142" r="3" fill="#fff"/>
+ <path d="M90 245Q35 305 20 360Q90 340 145 280Z" fill="#e8e5d8"/>
+ <path d="M120 305L105 350M150 305L145 350" stroke="#9b673b" stroke-width="8" stroke-linecap="round"/>
+ <path d="M100 355h45" stroke="#9b673b" stroke-width="7" stroke-linecap="round"/>
+</g>
+<!-- dog -->
+<g transform="translate(390 265)">
+ <ellipse cx="165" cy="300" rx="150" ry="22" fill="#b9cd9a" opacity=".65"/>
+ <path d="M85 120Q35 80 20 150Q10 225 80 235L120 190Z" fill="#b97735"/>
+ <path d="M255 115Q320 55 335 125Q350 195 285 215L245 180Z" fill="#c9833d"/>
+ <ellipse cx="180" cy="205" rx="130" ry="125" fill="#d99549"/>
+ <ellipse cx="180" cy="245" rx="85" ry="80" fill="#fff0d3"/>
+ <path d="M95 150Q70 240 125 280Q165 300 180 245Q130 200 155 120Z" fill="#f4c06e"/>
+ <path d="M205 90Q245 20 285 60Q315 100 275 160Q245 185 220 145Z" fill="#c9823d"/>
+ <circle cx="140" cy="185" r="12" fill="#202a25"/><circle cx="225" cy="185" r="12" fill="#202a25"/>
+ <ellipse cx="185" cy="235" rx="23" ry="16" fill="#3c3028"/>
+ <path d="M165 265Q185 290 210 265" stroke="#8e5140" stroke-width="8" fill="none" stroke-linecap="round"/>
+ <path d="M115 300L105 355M230 300L245 355" stroke="#d99549" stroke-width="35" stroke-linecap="round"/>
+ <path d="M105 350h35M230 350h35" stroke="#fff0d3" stroke-width="18" stroke-linecap="round"/>
+ <path d="M65 245Q5 230 30 165" stroke="#d99549" stroke-width="22" fill="none" stroke-linecap="round"/>
+ <path d="M55 135Q35 105 25 130" stroke="#a45e2c" stroke-width="18" fill="none" stroke-linecap="round"/>
+ <path d="M95 120Q125 75 160 100" stroke="#f4c06e" stroke-width="28" fill="none" stroke-linecap="round"/>
+ <path d="M140 115Q190 65 220 105" stroke="#f4c06e" stroke-width="24" fill="none" stroke-linecap="round"/>
+</g>
+<!-- cat -->
+<g transform="translate(820 280)">
+ <ellipse cx="160" cy="300" rx="135" ry="20" fill="#b9cd9a" opacity=".65"/>
+ <path d="M75 115L80 15Q125 45 150 95L225 95Q260 45 300 20L300 140" fill="#85898b"/>
+ <ellipse cx="190" cy="210" rx="120" ry="120" fill="#92989a"/>
+ <ellipse cx="190" cy="250" rx="78" ry="75" fill="#f7eee0"/>
+ <path d="M105 145Q160 115 180 145L170 190Q135 195 105 175Z" fill="#d9d6cd"/>
+ <path d="M215 140Q255 110 285 150L260 185Q230 190 215 170Z" fill="#d9d6cd"/>
+ <path d="M110 220Q140 195 165 220M215 220Q245 195 270 220" stroke="#29312d" stroke-width="8" fill="none" stroke-linecap="round"/>
+ <path d="M180 250L200 250L190 265Z" fill="#d98787"/>
+ <path d="M190 265Q170 285 155 270M190 265Q210 285 225 270" stroke="#66504a" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M300 220Q385 190 350 105Q330 65 300 95" stroke="#85898b" stroke-width="28" fill="none" stroke-linecap="round"/>
+ <path d="M120 300L110 350M250 300L265 350" stroke="#85898b" stroke-width="30" stroke-linecap="round"/>
+ <path d="M100 350h38M250 350h38" stroke="#f7eee0" stroke-width="15" stroke-linecap="round"/>
+ <path d="M135 255L55 240M135 270L50 280M245 255L325 240M245 270L330 280" stroke="#6a7072" stroke-width="4" stroke-linecap="round"/>
+</g>
+<!-- guinea pig -->
+<g transform="translate(40 535)">
+ <ellipse cx="125" cy="105" rx="125" ry="22" fill="#b9cd9a" opacity=".65"/>
+ <ellipse cx="130" cy="65" rx="115" ry="68" fill="#e8a13e"/>
+ <path d="M95 8Q150 -5 175 55Q175 125 105 130Q60 115 65 55Z" fill="#fff0d8"/>
+ <ellipse cx="65" cy="22" rx="24" ry="28" fill="#b66e32"/><ellipse cx="195" cy="25" rx="22" ry="27" fill="#b66e32"/>
+ <circle cx="170" cy="48" r="9" fill="#252d27"/><path d="M205 70l18 7-18 8" fill="#e58e8e"/>
+ <path d="M212 75q20 12 28 0" stroke="#8b5c4b" stroke-width="4" fill="none"/>
+</g>
+<!-- tortoise -->
+<g transform="translate(590 510)">
+ <ellipse cx="160" cy="125" rx="160" ry="20" fill="#b9cd9a" opacity=".65"/>
+ <path d="M50 90Q60 0 170 0Q280 0 290 90Q270 130 170 130Q75 130 50 90Z" fill="#a2a944" stroke="#6d7330" stroke-width="10"/>
+ <path d="M105 20L155 10L190 35L170 70L115 68Z M200 20L245 45L230 80L175 70Z M70 65L115 68L120 110L75 95Z M130 75L170 70L205 110L140 120Z M220 85L265 75L270 105L220 120Z" fill="#667b35"/>
+ <path d="M270 75Q300 25 340 55Q365 80 340 112Q315 130 280 110Z" fill="#c9bc50"/>
+ <circle cx="330" cy="72" r="6" fill="#263329"/><path d="M320 91q12 10 25 0" stroke="#667b35" stroke-width="4" fill="none"/>
+ <path d="M95 105L80 145Q85 165 115 155L130 115M220 110L240 150Q260 165 275 145L260 105" fill="#b8ad4b"/>
+</g>
+<!-- hedgehog -->
+<g transform="translate(1060 480)">
+ <ellipse cx="140" cy="145" rx="150" ry="20" fill="#b9cd9a" opacity=".65"/>
+ <path d="M25 115Q0 20 90 0Q200 -30 250 75Q265 140 200 155L60 155Q15 145 25 115Z" fill="#80553c"/>
+ <path d="M45 90L10 45L55 55L45 10L85 48L100 0L125 45L155 0L165 50L210 15L205 65L250 55L225 105" fill="#916447"/>
+ <ellipse cx="190" cy="120" rx="78" ry="62" fill="#f4d9b7"/>
+ <circle cx="225" cy="105" r="9" fill="#202a25"/><ellipse cx="263" cy="125" rx="12" ry="9" fill="#292522"/>
+ <path d="M205 145q22 18 42 0" stroke="#b87967" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M70 150L60 175M190 155L200 175" stroke="#d8b894" stroke-width="15" stroke-linecap="round"/>
+</g>
+<!-- grass -->
+<g fill="#87a94d"><path d="M300 690q-35-65-5-90q35 40 5 90M320 690q-10-75 30-90q10 55-30 90M980 690q-35-65-5-90q35 40 5 90M1000 690q-10-75 30-90q10 55-30 90M1300 690q-35-65-5-90q35 40 5 90"/></g>
+</svg>

@@ -273,6 +273,102 @@
  display:none!important;
 }
 
+
+/* Paw Mart: sección informativa ordenada y pie de página compacto */
+#about{padding:34px 4% 38px!important;background:#fff}
+#about>h2{margin:0 0 24px!important;font-family:Georgia,serif!important;font-size:clamp(27px,3vw,36px)!important;color:#063d2b!important}
+#about .categories{
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:18px!important;
+ align-items:stretch!important;
+}
+#about .cat,
+#about .cat:nth-child(1),
+#about .cat:nth-child(2),
+#about .cat:nth-child(3){
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:flex-start!important;
+ justify-content:flex-start!important;
+ gap:12px!important;
+ height:auto!important;
+ min-height:220px!important;
+ padding:26px!important;
+ border:1px solid #e8ece6!important;
+ border-radius:18px!important;
+ box-shadow:0 5px 18px #173c2810!important;
+ background:#f8f7f1!important;
+ background-image:none!important;
+ overflow:visible!important;
+ cursor:default!important;
+}
+#about .cat:nth-child(2){background:#f1f6f1!important}
+#about .cat:nth-child(3){background:#f7f6f1!important}
+#about .cat::before,
+#about .cat:nth-child(1)::before,
+#about .cat:nth-child(2)::before,
+#about .cat:nth-child(3)::before{
+ content:none!important;
+ display:none!important;
+ width:0!important;height:0!important;
+ background:none!important;box-shadow:none!important;
+}
+#about .cat h3{
+ margin:0!important;
+ color:#063d2b!important;
+ font-size:21px!important;
+ line-height:1.25!important;
+}
+#about .cat p{
+ margin:0!important;
+ color:#52635a!important;
+ font-size:15px!important;
+ line-height:1.55!important;
+ flex:1 1 auto!important;
+}
+#about .cat button{
+ align-self:flex-start!important;
+ margin-top:6px!important;
+ border-radius:10px!important;
+ padding:11px 16px!important;
+ font-size:14px!important;
+}
+.pm-footer{
+ margin-top:0;
+ padding:22px 4% 18px;
+ background:#063d2b;
+ color:#fff;
+}
+.pm-footer-inner{
+ max-width:1320px;
+ margin:0 auto;
+ display:grid;
+ grid-template-columns:1.25fr 1fr 1fr;
+ gap:24px;
+ align-items:start;
+}
+.pm-footer strong{display:block;font-size:17px;margin-bottom:6px}
+.pm-footer p{margin:0;color:#e0ebe4;font-size:13px;line-height:1.5}
+.pm-footer-bottom{
+ max-width:1320px;
+ margin:16px auto 0;
+ padding-top:12px;
+ border-top:1px solid #ffffff35;
+ color:#d4e1d8;
+ font-size:12px;
+}
+@media(max-width:850px){
+ #about .categories{grid-template-columns:1fr!important}
+ #about .cat{min-height:0!important;padding:22px!important}
+ .pm-footer-inner{grid-template-columns:1fr 1fr;gap:18px}
+}
+@media(max-width:480px){
+ #about{padding:28px 4% 30px!important}
+ #about .cat{padding:20px!important}
+ .pm-footer-inner{grid-template-columns:1fr;gap:14px}
+}
+
 </style></head><body>
 <div class="top"><span>🚚 Envío gratis en compras sobre $49.000</span><span><button class="helpLink" onclick="openHelp()">Centro de ayuda</button></span></div>
 <header class="nav"><div class="logo">🐾 Paw Mart<small>Outlet Veterinario</small></div><nav class="links"><button onclick="scrollToShop()">Tienda⌄</button><button onclick="document.getElementById('cats').scrollIntoView()">Animales⌄</button><button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Categorías</button><button onclick="scrollToShop()">Marcas</button><button onclick="scrollToShop()">Ofertas 🔥</button><button onclick="showAbout()">Sobre nosotros</button></nav><input class="search" id="search" placeholder="Buscar productos..." oninput="render()"><button class="navbtn" onclick="openAccount()">♙ Cuenta</button><button class="navbtn" onclick="showCart()">🛒 Carrito <b id="count">0</b></button></header>
@@ -288,6 +384,16 @@
 <div class="products" id="products"></div></section>
 <section class="section" id="about"><h2>Compra y vende en Paw Mart</h2><div class="categories"><div class="cat" style="display:block;height:auto;background:#fff3e4"><h3>¿Quieres comprar?</h3><p>Explora ofertas, revisa lotes y vencimientos y prepara tu pedido.</p><button class="green" onclick="openAuth('buyer')">Crear cuenta de comprador</button></div><div class="cat" style="display:block;height:auto;background:#edf5ef"><h3>¿Eres proveedor o vendedor?</h3><p>Administra tus productos, registra lotes y controla las unidades disponibles.</p><button class="green" onclick="openAuth('seller')">Crear cuenta de vendedor</button></div><div class="cat" style="display:block;height:auto;background:#fff8ef"><h3>Una compra informada</h3><p>Información visible de lote, vencimiento y conservación para una compra responsable.</p><button onclick="showInfo()">Conocer más</button></div></div></section>
 </main>
+
+<footer class="pm-footer">
+ <div class="pm-footer-inner">
+  <div><strong>🐾 Paw Mart</strong><p>Outlet veterinario. Ofertas y productos para el cuidado de tus animales.</p></div>
+  <div><strong>Compra informada</strong><p>Consulta lotes, vencimientos y condiciones de conservación antes de comprar.</p></div>
+  <div><strong>Atención</strong><p>Soporte y consultas a través del Centro de ayuda de Paw Mart.</p></div>
+ </div>
+ <div class="pm-footer-bottom">© 2026 Paw Mart · Outlet Veterinario</div>
+</footer>
+
 <section class="dash" id="dashboard"><h1 id="dashTitle">Mi cuenta</h1><p id="dashSubtitle">Panel de usuario</p><div class="dashgrid"><aside class="side"><b>MI PAW MART</b><button onclick="dashboardHome()">Resumen</button><button onclick="alert('En esta versión de prueba todavía no hay pedidos registrados.')">Mis pedidos</button><button onclick="alert('Los datos de perfil se habilitarán con el registro real.')">Mis datos</button><button id="sellerMenu" onclick="document.getElementById('publish').scrollIntoView()">Publicar producto</button><button onclick="logout()">Cerrar sesión</button></aside><div class="panel"><section class="profileCases"><h2>Mis casos de atención</h2><p>Consulta aquí las solicitudes asociadas al correo electrónico de tu perfil.</p><div id="profileCaseList"></div></section><div id="buyerPanel"><h2>¡Bienvenido/a!</h2><p>Desde aquí podrás revisar tus pedidos y guardar tus productos favoritos.</p><p>Tu cuenta de comprador está en modo demostración.</p></div><div id="sellerPanel" style="display:none"><h2>Panel del vendedor</h2><p>Registra productos y lotes con su vencimiento y stock disponible.</p><h3 id="publish">Publicar producto</h3><form onsubmit="addProduct(event)"><input id="pn" placeholder="Nombre del producto" required><select id="pc"><option>Perros</option><option>Gatos</option><option>No convencionales</option><option>Insumos clínicos</option></select><select id="pt"><option>Alimentos</option><option>Premios y treats</option><option>Arena sanitaria</option><option>Higiene y cuidado</option><option>Juguetes y accesorios</option><option>Suplementos</option><option>Insumos clínicos</option></select><select id="pa"><option value="Cachorro">Cachorro</option><option value="Adulto">Adulto</option><option value="Senior">Senior</option><option value="Todas las etapas">Todas las etapas</option></select><input id="pp" type="number" min="1" placeholder="Precio oferta (CLP)" required><label>Fecha de vencimiento</label><input id="pe" type="date" required><input id="pl" placeholder="Número de lote" required><input id="ps" type="number" min="1" placeholder="Unidades disponibles" required><button class="green">Agregar al catálogo</button></form><p id="sellerMessage"></p><h3>Mis publicaciones</h3><div id="sellerProducts"></div></div></div></div></section>
 <button class="cart" onclick="showCart()">🛒 Ver carrito (<span id="cartCount">0</span>)</button>
 <div class="modal" id="accountChoice"><div class="box"><button class="close" onclick="closeModal('accountChoice')">×</button><h2>Accede a Paw Mart</h2><p>Selecciona el tipo de perfil al que deseas ingresar.</p><div class="roleChoices"><button class="green" onclick="chooseRole('buyer')">🛍️ Perfil comprador</button><button class="green" onclick="chooseRole('seller')">📦 Perfil vendedor</button></div><p style="font-size:12px;color:#667;margin-top:14px">Cada perfil cuenta con herramientas y opciones distintas.</p></div></div>

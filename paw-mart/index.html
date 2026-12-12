@@ -530,6 +530,18 @@
  }
 }
 
+/* Acerca el texto de animales no convencionales a su ilustración */
+#cats .categories>.exoticPetsTile{
+ justify-content:flex-start!important;
+ gap:24px!important;
+}
+#cats .categories>.exoticPetsTile .copy{
+ flex:1 1 0!important;
+ width:auto!important;
+ max-width:none!important;
+ margin:0!important;
+}
+
 </style></head><body>
 <div class="top"><span>🚚 Envío gratis en compras sobre $49.000</span><span><button class="helpLink" onclick="openHelp()">Centro de ayuda</button></span></div>
 <header class="nav"><div class="logo">🐾 Paw Mart<small>Outlet Veterinario</small></div><nav class="links"><button onclick="scrollToShop()">Tienda⌄</button><button onclick="document.getElementById('cats').scrollIntoView()">Animales⌄</button><button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Categorías</button><button onclick="scrollToShop()">Marcas</button><button onclick="scrollToShop()">Ofertas 🔥</button><button onclick="showAbout()">Sobre nosotros</button></nav><input class="search" id="search" placeholder="Buscar productos..." oninput="render()"><button class="navbtn" onclick="openAccount()">♙ Cuenta</button><button class="navbtn" onclick="showCart()">🛒 Carrito <b id="count">0</b></button></header>

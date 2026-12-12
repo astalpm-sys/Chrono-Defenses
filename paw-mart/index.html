@@ -472,6 +472,85 @@
  #cats .exoticPetsTile h3{font-size:21px!important}
 }
 
+
+/* Categorías Paw Mart: dos tarjetas superiores y banner inferior unificado */
+#cats .categories{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:22px!important;
+ align-items:stretch!important;
+}
+#cats .categories>.cat:not(.exoticBanner){
+ height:220px!important;min-height:220px!important;
+ display:flex!important;align-items:center!important;justify-content:space-evenly!important;
+ padding:18px 24px!important;gap:22px!important;
+ background:linear-gradient(115deg,#fff2e3,#f1f5ec)!important;
+ border-radius:28px!important;
+}
+#cats .categories>.cat:not(.exoticBanner)::before{
+ content:""!important;display:block!important;
+ width:190px!important;height:180px!important;flex:0 1 190px!important;
+ border-radius:40px!important;background-color:#fff!important;
+ background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important;
+ box-shadow:0 5px 18px #193b2510!important;
+}
+#cats .categories>.cat:nth-child(1)::before{background-image:url('./dog-category.webp')!important}
+#cats .categories>.cat:nth-child(2)::before{background-image:url('./cat-category.webp')!important}
+#cats .categories>.cat:not(.exoticBanner) .copy{
+ width:auto!important;max-width:48%!important;flex:1 1 48%!important;
+ padding:8px!important;background:transparent!important;text-align:center!important;
+}
+#cats .categories>.cat:not(.exoticBanner) h3{
+ font-size:clamp(28px,3vw,42px)!important;line-height:1.1!important;margin:0 0 20px!important;
+}
+#cats .categories>.cat:not(.exoticBanner) button,
+#cats .exoticBanner button{
+ background:#fff!important;color:#123d2c!important;border:0!important;
+ border-radius:32px!important;padding:13px 22px!important;
+ font-size:17px!important;font-weight:800!important;white-space:nowrap!important;
+ box-shadow:0 4px 12px #00000012!important;
+}
+#cats .categories>.exoticBanner{
+ grid-column:1/-1!important;
+ display:grid!important;grid-template-columns:minmax(300px,40%) minmax(0,1fr)!important;
+ align-items:center!important;justify-content:stretch!important;gap:26px!important;
+ height:270px!important;min-height:270px!important;padding:18px 34px!important;
+ border-radius:28px!important;
+ background:linear-gradient(110deg,#fff2e3 0%,#f5f4e9 52%,#eaf1e6 100%)!important;
+}
+#cats .exoticBanner::before{
+ content:""!important;display:block!important;width:100%!important;height:235px!important;
+ background-image:url('./exotic-banner.jpg?v=1')!important;background-repeat:no-repeat!important;
+ background-position:center!important;background-size:contain!important;
+ border-radius:0!important;box-shadow:none!important;flex:none!important;
+}
+#cats .exoticBanner .copy{
+ width:100%!important;max-width:100%!important;display:flex!important;
+ flex-direction:column!important;align-items:flex-start!important;gap:10px!important;
+ padding:12px 18px!important;background:transparent!important;text-align:left!important;
+ border-left:1px solid #b7cbbd!important;
+}
+#cats .exoticBanner h3{font-size:clamp(28px,3vw,42px)!important;line-height:1.12!important;margin:0!important}
+#cats .exoticBanner p{font-size:clamp(15px,1.5vw,22px)!important;line-height:1.4!important;color:#52665c!important;margin:0 0 4px!important}
+@media(max-width:900px){
+ #cats .categories{grid-template-columns:1fr!important;gap:16px!important}
+ #cats .categories>.cat:not(.exoticBanner){height:190px!important;min-height:190px!important}
+ #cats .categories>.exoticBanner{grid-column:auto!important;grid-template-columns:40% minmax(0,1fr)!important;height:230px!important;min-height:230px!important;padding:14px 20px!important}
+ #cats .exoticBanner::before{height:195px!important}
+}
+@media(max-width:560px){
+ #cats .categories>.cat:not(.exoticBanner){height:160px!important;min-height:160px!important;padding:10px!important;gap:8px!important}
+ #cats .categories>.cat:not(.exoticBanner)::before{width:120px!important;height:130px!important;flex-basis:120px!important;border-radius:28px!important}
+ #cats .categories>.cat:not(.exoticBanner) h3{font-size:26px!important;margin-bottom:12px!important}
+ #cats .categories>.cat:not(.exoticBanner) button{font-size:13px!important;padding:10px 13px!important}
+ #cats .categories>.exoticBanner{grid-template-columns:1fr!important;height:auto!important;min-height:0!important;padding:14px!important;gap:4px!important}
+ #cats .exoticBanner::before{height:175px!important;width:100%!important;background-position:center!important}
+ #cats .exoticBanner .copy{border-left:0!important;border-top:1px solid #b7cbbd!important;padding:12px 6px 4px!important;align-items:center!important;text-align:center!important}
+ #cats .exoticBanner h3{font-size:25px!important}
+ #cats .exoticBanner p{font-size:14px!important}
+ #cats .exoticBanner button{font-size:14px!important;padding:10px 17px!important}
+}
+
 </style></head><body>
 <div class="top"><span>🚚 Envío gratis en compras sobre $49.000</span><span><button class="helpLink" onclick="openHelp()">Centro de ayuda</button></span></div>
 <header class="nav"><div class="logo">🐾 Paw Mart<small>Outlet Veterinario</small></div><nav class="links"><button onclick="scrollToShop()">Tienda⌄</button><button onclick="document.getElementById('cats').scrollIntoView()">Animales⌄</button><button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Categorías</button><button onclick="scrollToShop()">Marcas</button><button onclick="scrollToShop()">Ofertas 🔥</button><button onclick="showAbout()">Sobre nosotros</button></nav><input class="search" id="search" placeholder="Buscar productos..." oninput="render()"><button class="navbtn" onclick="openAccount()">♙ Cuenta</button><button class="navbtn" onclick="showCart()">🛒 Carrito <b id="count">0</b></button></header>
@@ -481,7 +560,7 @@
 <section class="section" id="cats"><h2>🐾　Compra según tu mascota　🐾</h2><div class="categories">
 <div class="cat" style="background-position:center,0% center;background-size:100% 100%,400% 100%" onclick="choose('Perros')"><div class="copy"><h3>Perros</h3><button>Ver productos →</button></div></div>
 <div class="cat" style="background-position:center,33.33% center;background-size:100% 100%,400% 100%" onclick="choose('Gatos')"><div class="copy"><h3>Gatos</h3><button>Ver productos →</button></div></div>
-<div class="cat exoticPetsTile" style="background-position:center,66.66% center;background-size:100% 100%,400% 100%" onclick="choose('No convencionales')"><div class="copy"><h3>Animales<br>no convencionales</h3><button>Ver productos →</button></div></div></div>
+<div class="cat exoticPetsTile exoticBanner" onclick="choose('No convencionales')"><div class="copy"><h3>Animales no convencionales</h3><p>Productos y accesorios para conejos, aves, roedores, reptiles y más.</p><button>Ver productos →</button></div></div></div>
 <div class="toolbar" id="shop"><h2 style="text-align:left;margin:20px 0 0">Ofertas destacadas</h2><select id="category" onchange="render()" style="padding:10px;border:1px solid #ddd;border-radius:10px"><option value="">Todas las categorías</option><option>Perros</option><option>Gatos</option><option>No convencionales</option><option>Insumos clínicos</option></select></div>
 <div class="categoryFilters"><div class="filterIntro"><h3>Encuentra lo que necesitas</h3><p>Filtra por ciudad, tipo de producto, animal y etapa de vida. También puedes comprar con despacho a otras regiones.</p></div><label>Ciudad<select id="cityFilter" onchange="render()"><option value="">Todas las ciudades</option><option>Talca</option><option>Santiago</option><option>Concepción</option><option>Temuco</option><option>Valparaíso</option><option>Rancagua</option><option>Chillán</option><option>Puerto Montt</option></select></label><label>Tipo de producto<select id="productType" onchange="render()"><option value="">Todos los productos</option><option>Alimentos</option><option>Premios y treats</option><option>Arena sanitaria</option><option>Higiene y cuidado</option><option>Juguetes y accesorios</option><option>Suplementos</option><option>Insumos clínicos</option></select></label><label>Tipo de animal<select id="animalType" onchange="render()"><option value="">Todos los animales</option><option>Perros</option><option>Gatos</option><option>Conejos</option><option>Aves</option><option>Roedores</option><option>Reptiles</option></select></label><label>Edad o etapa de vida<select id="lifeStage" onchange="render()"><option value="">Todas las edades</option><option>Cachorro</option><option>Adulto</option><option>Senior</option><option>Todas las etapas</option></select></label><button class="clearFilters" onclick="clearFilters()">Limpiar filtros</button></div><p id="filterSummary" class="filterSummary"></p><div class="notice">Puedes filtrar por ciudad para encontrar vendedores cercanos o mantener «Todas las ciudades» para explorar ofertas de todo Chile. El despacho nacional dependerá de las condiciones indicadas por cada vendedor. Catálogo de demostración: los productos, precios y existencias son ilustrativos. La publicación y venta de medicamentos veterinarios estará sujeta a la normativa y autorizaciones aplicables. No se publican productos vencidos.</div>
 <div class="products" id="products"></div></section>

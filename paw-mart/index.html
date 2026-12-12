@@ -513,6 +513,23 @@
  background-size:112% auto!important;
 }
 
+/* Unifica la ilustración de animales no convencionales con las tarjetas de perros y gatos */
+#cats .categories>.exoticPetsTile::before{
+ content:""!important;
+ width:150px!important;height:150px!important;flex:0 0 150px!important;
+ border-radius:28px!important;
+ background-color:transparent!important;
+ background-size:100% auto!important;
+ background-position:center!important;background-repeat:no-repeat!important;
+ box-shadow:0 5px 18px #193b2510!important;
+ mix-blend-mode:multiply!important;
+}
+@media(max-width:850px){
+ #cats .categories>.exoticPetsTile::before{
+  width:112px!important;height:112px!important;flex-basis:112px!important;
+ }
+}
+
 </style></head><body>
 <div class="top"><span>🚚 Envío gratis en compras sobre $49.000</span><span><button class="helpLink" onclick="openHelp()">Centro de ayuda</button></span></div>
 <header class="nav"><div class="logo">🐾 Paw Mart<small>Outlet Veterinario</small></div><nav class="links"><button onclick="scrollToShop()">Tienda⌄</button><button onclick="document.getElementById('cats').scrollIntoView()">Animales⌄</button><button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Categorías</button><button onclick="scrollToShop()">Marcas</button><button onclick="scrollToShop()">Ofertas 🔥</button><button onclick="showAbout()">Sobre nosotros</button></nav><input class="search" id="search" placeholder="Buscar productos..." oninput="render()"><button class="navbtn" onclick="openAccount()">♙ Cuenta</button><button class="navbtn" onclick="showCart()">🛒 Carrito <b id="count">0</b></button></header>

@@ -63,8 +63,8 @@
   function sellerCard(v){
     var type=v.seller_type==='empresa'?'Empresa':v.seller_type==='persona_natural'?'Persona natural':'—';
     var can=v.status==='submitted'||v.status==='approved'||v.status==='rejected';
-    return '<div class="reqCard"><h3>'+e(v.business_name)+' '+badge(v.status==='submitted'||v.status==='incomplete'?'pending':v.status,v.status_label)+'</h3>'+
-      '<div class="reqMeta">Cuenta: '+e(v.application_status_label||'—')+(v.seller_status?' · tienda '+(v.seller_status==='active'?'activa':'suspendida'):'')+' · '+Number(v.products||0)+' producto(s), '+Number(v.rx_products||0)+' con receta'+(v.submitted_at?' · verificación enviada el '+fdate(v.submitted_at):'')+'</div>'+
+    return '<div class="reqCard" data-app="'+e(v.application_id)+'"><h3>'+e(v.business_name)+' '+badge(v.status==='submitted'||v.status==='incomplete'?'pending':v.status,v.status_label)+'</h3>'+
+      '<div class="reqMeta">Cuenta: '+e(v.application_status_label||'—')+(v.seller_status?' · tienda '+(v.seller_status==='active'?'activa':v.seller_status==='closed'?'cerrada (cuenta eliminada)':'suspendida'):'')+' · '+Number(v.products||0)+' producto(s), '+Number(v.rx_products||0)+' con receta'+(v.submitted_at?' · verificación enviada el '+fdate(v.submitted_at):'')+'</div>'+
       '<div class="reqGrid"><div><b>Tipo:</b> '+e(type)+'</div><div><b>'+(v.seller_type==='persona_natural'?'Nombre':'Razón social')+':</b> '+e(v.legal_name||'—')+'</div>'+
       '<div><b>RUT:</b> '+e(v.rut||'—')+'</div>'+(v.seller_type==='empresa'?'<div><b>Representante legal:</b> '+e(v.legal_rep_name||'—')+'</div>':'')+
       '<div><b>Giro:</b> '+e(v.business_activity||'—')+'</div><div><b>Dirección:</b> '+e(v.fiscal_address||'—')+(v.fiscal_region?', '+e(v.fiscal_region):'')+'</div>'+
@@ -90,6 +90,7 @@
     if(CURRENT==='sellers')render('sellers');
   }
   window.loadSellers=loadSellers;
+  window.pmSellersList=function(){return SELLERS};
 
   /* ---------- Solicitudes de vendedores: verificación en cada tarjeta ---------- */
   var VER_LABEL={incomplete:'Aún no envía su verificación',submitted:'Verificación enviada',approved:'Verificado',rejected:'Verificación con corrección pedida'};

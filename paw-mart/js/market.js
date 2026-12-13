@@ -16,6 +16,7 @@
     '.product button.pmOwn{background:#e6ebe7;color:#56645b;cursor:not-allowed}'+
     '.pmExtra{font-size:12px;color:#445;margin:4px 0;line-height:1.35}.pmExtra a{color:var(--g2);font-weight:700}'+
     '.pmSpecies{border:1px solid #ddd;border-radius:8px;margin:5px;padding:8px 10px}.pmSpecies legend{font-size:13px;font-weight:700;padding:0 4px}'+
+    '.pmNeedsFix{border-color:#c0392b!important;box-shadow:0 0 0 2px #c0392b33;background-color:#fff6f5}.pmFieldErr{display:block;color:#a12b1f;font-size:12px;font-weight:700;margin:-2px 5px 8px}fieldset .pmFieldErr{margin:6px 0 0}.pmFormProblem{color:#a12b1f;font-weight:700}.pmFormHint{color:#80551b;font-weight:700}#pmSpeciesWarn{margin:6px 0 2px;font-size:13px}'+
     '.pmSpecies label{display:inline-flex;align-items:center;gap:5px;margin:3px 10px 3px 0;font-size:14px}.pmSpecies input{margin:0!important;padding:0!important}'+
     '.pmSuggest{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 5px 8px;font-size:13px}.pmSuggest input{flex:1 1 180px}'+
     '.pmSuggest button{padding:9px 12px;border-radius:8px;background:#eaf2ec;color:var(--g2);font-weight:700}'+
@@ -167,7 +168,7 @@
 
   /* ---------- formulario del vendedor ---------- */
   function setupSellerForm(){
-    var form=$('sellerProductForm');if(!form)return;
+    var form=$('sellerProductForm');if(!form)return;form.noValidate=true;
     var pc=$('pc');if(pc){pc.style.display='none';pc.required=false}
     var fs=$('pmSpeciesBox');
     if(!fs&&pc){fs=document.createElement('fieldset');fs.id='pmSpeciesBox';fs.className='pmSpecies';pc.insertAdjacentElement('afterend',fs)}
@@ -206,15 +207,79 @@
     msg.textContent=r.error?friendlyError(r.error,'No pudimos enviar la sugerencia.'):r.data;
     if(!r.error)inp.value='';
   };
+  /* ---------- campos que faltan, en rojo ---------- */
+  function fieldBox(el){return el&&el.type==='checkbox'&&el.closest?(el.closest('fieldset')||el):el}
+  function markField(el,text){
+    el=fieldBox(el);if(!el)return;el.classList.add('pmNeedsFix');el.setAttribute('aria-invalid','true');
+    var id=(el.id||'f')+'Err',m=document.getElementById(id);
+    if(!m){m=document.createElement('small');m.id=id;m.className='pmFieldErr';m.setAttribute('aria-live','polite');
+      if(el.tagName==='FIELDSET')el.appendChild(m);else el.insertAdjacentElement('afterend',m)}
+    m.textContent=text||'Falta completar este campo.';
+  }
+  function clearField(el){
+    el=fieldBox(el);if(!el)return;el.classList.remove('pmNeedsFix');el.removeAttribute('aria-invalid');
+    var m=document.getElementById((el.id||'f')+'Err');if(m)m.remove();
+  }
+  window.pmMarkField=markField;window.pmClearField=clearField;
+  function nativeMessage(el){var v=el.validity||{};
+    if(v.valueMissing)return el.type==='checkbox'?'Debes marcar esta casilla.':el.tagName==='SELECT'?'Elige una opción.':'Falta completar este campo.';
+    if(v.typeMismatch)return el.type==='email'?'Escribe un correo válido (ej.: nombre@correo.cl).':'Revisa el formato de este dato.';
+    if(v.tooShort)return 'Debe tener al menos '+el.minLength+' caracteres.';
+    if(v.rangeUnderflow)return 'Debe ser '+el.min+' o más.';
+    return el.validationMessage||'Revisa este dato.'}
+  // Cualquier formulario de la tienda: lo que falta queda en rojo con su aviso
+  document.addEventListener('invalid',function(e){var el=e.target;if(el&&el.classList)markField(el,nativeMessage(el))},true);
+  function recheck(e){var el=e.target;if(!el||!el.classList)return;var box=fieldBox(el);
+    if(box&&box.classList&&box.classList.contains('pmNeedsFix')){
+      if(box.id==='pmSpeciesBox'){if(selectedSpecies().length){clearField(box);var w=$('pmSpeciesWarn');if(w)w.remove()}return}
+      if(el.checkValidity&&el.checkValidity()&&String(el.value||'').trim()!=='')clearField(el)}}
+  document.addEventListener('input',recheck,true);document.addEventListener('change',recheck,true);
+  var SELLER_FIELDS=[['pn','el nombre'],['pb','la marca'],['sellerCity','la ciudad'],['pt','la categoría'],['pp','el precio oferta'],['po','el precio normal'],['pe','la fecha de vencimiento'],['pl','el lote'],['ps','las unidades disponibles']];
+  function checkSellerForm(){
+    var missing=[],first=null,msg=$('sellerMessage');
+    function bad(el,text,name){markField(el,text);if(name)missing.push(name);if(!first)first=fieldBox(el)}
+    SELLER_FIELDS.forEach(function(f){var el=$(f[0]);if(!el)return;clearField(el);
+      if(!String(el.value||'').trim())bad(el,'Falta completar este campo.',f[1]);
+      else if(el.checkValidity&&!el.checkValidity())bad(el,nativeMessage(el),f[1])});
+    var box=$('pmSpeciesBox');if(box){clearField(box);if(!selectedSpecies().length){var w0=$('pmSpeciesWarn');if(w0)w0.remove();bad(box,'Elige al menos una especie.','la especie')}}
+    var price=+$('pp').value,old=+$('po').value,d=$('pe').value;
+    if(price>0&&old>0&&old<=price)bad($('po'),'Debe ser mayor que el precio oferta.','');
+    if(d&&expiryDays(d)<0)bad($('pe'),'No se puede enviar un producto vencido.','');
+    var sheet=$('pxSheet');if(sheet){clearField(sheet);if(sheet.value.trim()&&!/^https:\/\//i.test(sheet.value.trim())){var det=$('pmExtras');if(det)det.open=true;bad(sheet,'El enlace debe empezar con https://','')}}
+    var pimg=$('pimg');if(pimg){clearField(pimg);if(sellerPhotos.length<PRODUCT_PHOTO_MIN)bad(pimg,'Agrega al menos una foto.','al menos una foto');
+      else if(sellerPhotos.length>PRODUCT_PHOTO_LIMIT)bad(pimg,'Puedes subir hasta '+PRODUCT_PHOTO_LIMIT+' fotos.','')}
+    if(!first)return true;
+    var text=missing.length?'Falta completar: '+missing.join(', ')+'. Lo marcamos en rojo.':'Revisa los datos marcados en rojo.';
+    if(missing.length&&missing.length<SELLER_FIELDS.length&&document.querySelectorAll('#sellerProductForm .pmNeedsFix').length>missing.length)text+=' También hay datos por corregir.';
+    formProblem(text,first);return false;
+  }
+  window.pmCheckSellerForm=checkSellerForm;
+  function formProblem(text,el){
+    var msg=$('sellerMessage');if(msg){msg.textContent=text;msg.className='pmFormProblem'}
+    if(el){if(!el.classList.contains('pmNeedsFix'))el.classList.add('pmNeedsFix');if(el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'});
+      var f=el.matches&&el.matches('input,select')?el:el.querySelector&&el.querySelector('input,select');if(f&&f.focus)try{f.focus({preventScroll:true})}catch(x){f.focus()}}
+  }
+  window.pmFormProblem=formProblem;
+  document.addEventListener('change',function(){var m=$('sellerMessage');if(m&&m.className==='pmFormProblem'&&!document.querySelector('#sellerProductForm .pmNeedsFix')){m.textContent='';m.className=''}});
+  function photosChangedNote(){
+    var id=$('sellerEditId'),msg=$('sellerMessage');if(!id||!id.value||!msg)return;
+    var now=sellerPhotos.map(function(ph){return ph.url||'new'}).join('|'),before=(sellerPhotosOriginal||[]).join('|');
+    if(now!==before){msg.textContent='Cambiaste las fotos. Presiona «Guardar y reenviar a revisión» para enviar el cambio a Paw Mart.';msg.className='pmFormHint'}
+    else if(msg.className==='pmFormHint'){msg.textContent='';msg.className=''}
+  }
+  var baseResetForm=resetSellerProductForm;
+  resetSellerProductForm=function(){var r=baseResetForm.apply(this,arguments);var w=$('pmSpeciesWarn');if(w)w.remove();
+    Array.prototype.forEach.call(document.querySelectorAll('#sellerProductForm .pmNeedsFix'),function(x){clearField(x);x.classList.remove('pmNeedsFix')});
+    var m=$('sellerMessage');if(m&&(m.className==='pmFormHint'||m.className==='pmFormProblem')){m.textContent='';m.className=''}return r};
+  var baseRenderPhotos=renderPhotoPreview;
+  renderPhotoPreview=function(){var r=baseRenderPhotos.apply(this,arguments);if(sellerPhotos.length&&$('pimg'))clearField($('pimg'));photosChangedNote();return r};
   addProduct=async function(e){
     e.preventDefault();if(!requireBackend())return;
     var session=getSession();if(!session||session.role!=='seller')return;
     var msg=$('sellerMessage'),d=$('pe').value,price=+$('pp').value,old=+$('po').value;
-    if(!d||expiryDays(d)<0){msg.textContent='No se puede enviar un producto vencido.';return}
-    if(old<=price){msg.textContent='El precio normal debe ser mayor que el precio de oferta.';return}
-    var species=selectedSpecies();if(!species.length){msg.textContent='Elige al menos una especie.';return}
-    var type=$('pt').value;if(!type){msg.textContent='Elige una categoría de la lista.';return}
-    var sheet=$('pxSheet').value.trim();if(sheet&&!/^https:\/\//i.test(sheet)){msg.textContent='El enlace de la ficha técnica debe empezar con https://';return}
+    if(msg)msg.className='';
+    if(!checkSellerForm())return;
+    var species=selectedSpecies(),type=$('pt').value,sheet=$('pxSheet').value.trim();
     var editId=$('sellerEditId').value;
     var row={name:$('pn').value.trim(),brand:$('pb').value.trim(),city:$('sellerCity').value.trim(),species:species,product_type:type,
       life_stage:$('pa').value,price:price,regular_price:old,expiry:d,lot:$('pl').value.trim(),stock:+$('ps').value,
@@ -238,6 +303,8 @@
   editSellerProduct=function(id){
     baseEdit(id);var p=sellerProductsCache.find(function(x){return x.id===id});if(!p)return;
     var sp=p.speciesList||[];document.querySelectorAll('input[name="pmSpecies"]').forEach(function(c){c.checked=sp.indexOf(c.value)>=0});
+    var oldW=$('pmSpeciesWarn');if(oldW)oldW.remove();var sbox=$('pmSpeciesBox');if(sbox)sbox.classList.remove('pmNeedsFix');
+    if(!sp.length&&sbox){var w=document.createElement('p');w.id='pmSpeciesWarn';w.className='pmFormProblem';w.textContent='Este producto aún no tiene especie. Elige al menos una para poder guardar los cambios.';sbox.appendChild(w);sbox.classList.add('pmNeedsFix')}
     var pt=$('pt');if(pt&&p.type&&!Array.prototype.some.call(pt.options,function(o){return o.value===p.type})){var o=document.createElement('option');o.value=p.type;o.textContent=p.type+' (ya no está en la lista)';pt.appendChild(o)}
     if(pt)pt.value=p.type||'';
     $('pxSize').value=p.packageSize||'';$('pxWeight').value=p.weight||'';$('pxIngredient').value=p.activeIngredient||'';$('pxDose').value=p.dose||'';$('pxSheet').value=p.datasheet||'';

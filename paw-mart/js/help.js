@@ -85,14 +85,17 @@
      a:'Crea una cuenta y elige «Vendedor». Indica si eres empresa o persona natural y completa tus datos, RUT y documento del negocio. Si vendes medicamentos, sube también tu autorización sanitaria. Paw Mart revisa tu solicitud y te avisa cuando puedas publicar.',
      act:'account',k:'vender vendo vendedor vendedora publicar tienda clinica farmacia negocio empresa unirme registrarme'},
     {id:'s2',cat:'vendedores',q:'¿Por qué mi producto no aparece en la tienda?',
-     a:'Cada producto queda pendiente de revisión hasta que Paw Mart lo aprueba. Tampoco se muestran los productos vencidos ni los que requieren receta si tu verificación no está aprobada. Revisa el estado en «Mis productos».',
+     a:'Cada producto queda pendiente de revisión hasta que Paw Mart lo aprueba. Tampoco se muestran los productos vencidos, los que requieren receta si tu verificación no está aprobada, ni los de tiendas sin plan cuando Paw Mart exige plan para vender. Revisa el estado en «Mis productos».',
      k:'producto aparece publicado pendiente revision aprobado rechazado no sale'},
     {id:'s3',cat:'vendedores',q:'¿Puedo comprar a otros vendedores con mi cuenta de vendedor?',
      a:'Sí. Tu cuenta tiene canasta para comprar a otros vendedores. Lo único que no puedes comprar son tus propios productos.',
      k:'vendedor comprar canasta otros mismo propios'},
     {id:'s4',cat:'vendedores',q:'¿Cómo destaco un producto?',
-     a:'Desde tu panel puedes pedir un espacio en el banner principal para uno de tus productos. Paw Mart revisa cada solicitud y te informa las condiciones.',
-     k:'destacar destacado banner patrocinado publicidad visibilidad promocionar'}
+     a:'Desde tu panel, en «Promocionar un producto en Paw Mart», eliges un producto aprobado y cuántos días quieres destacarlo. Verás el total según la tarifa diaria de Paw Mart. El producto aparece primero en el banner y en la tienda desde que Paw Mart confirma tu pago. El código del cobro y cómo pagar están en «Mi plan».',
+     k:'destacar destacado banner patrocinado publicidad visibilidad promocionar tarifa'},
+    {id:'s5',cat:'vendedores',q:'¿Cuánto cobra Paw Mart a los vendedores?',
+     a:'Paw Mart cobra una comisión por cada venta pagada, calculada sobre el valor de tus productos sin el despacho, y ofrece un plan mensual y uno anual. Los montos vigentes, tus cobros y cómo pagarlos están en «Mi plan», dentro de tu panel.',
+     k:'comision cobro plan mensual anual suscripcion precio tarifa pagar vendedor cuanto'}
   ];
   window.pmFaq=FAQ;
 

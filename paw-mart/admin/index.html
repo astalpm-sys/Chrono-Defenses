@@ -110,4 +110,5 @@ document.getElementById('backLogin').addEventListener('click',async()=>{try{if(S
 (async function boot(){if(!initSB())return;try{const {data}=await SB.auth.getSession();if(data&&data.session){await checkAdmin();showApp()}}catch(e){loginMsg(friendly(e))}})();
 document.querySelectorAll('.navBtn[data-page]').forEach(b=>b.addEventListener('click',()=>{render(b.dataset.page);if(SB&&ADMIN&&['overview','sellerRequests','productReview'].includes(b.dataset.page))loadPending();if(SB&&ADMIN&&b.dataset.page==='orders')loadOrders()}));
 </script>
+<script src="categories.js"></script>
 </body></html>

@@ -827,4 +827,5 @@ updateAccountHeader();
 refreshOfferItems();
 startOfferRotation();
 if(sb){sb.auth.onAuthStateChange(function(event){if(event==='SIGNED_OUT'){currentUser=null;updateAccountHeader();return}if(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='USER_UPDATED'){setTimeout(function(){loadSession().then(function(r){updateAccountHeader();if(r&&r.status==='pending'&&/type=signup/.test(location.hash))alert('Correo confirmado. Tu solicitud de vendedor está pendiente de revisión por Paw Mart.')})},0)}});loadProducts()}
-</script></body></html>
+</script><script src="js/market.js"></script>
+</body></html>

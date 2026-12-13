@@ -16,6 +16,7 @@
     '.product button.pmOwn{background:#e6ebe7;color:#56645b;cursor:not-allowed}'+
     '.pmExtra{font-size:12px;color:#445;margin:4px 0;line-height:1.35}.pmExtra a{color:var(--g2);font-weight:700}'+
     '.pmSpecies{border:1px solid #ddd;border-radius:8px;margin:5px;padding:8px 10px}.pmSpecies legend{font-size:13px;font-weight:700;padding:0 4px}'+
+    '.pmNeedsFix{border-color:#c0392b!important;box-shadow:0 0 0 2px #c0392b33}.pmFormProblem{color:#a12b1f;font-weight:700}.pmFormHint{color:#80551b;font-weight:700}#pmSpeciesWarn{margin:6px 0 2px;font-size:13px}'+
     '.pmSpecies label{display:inline-flex;align-items:center;gap:5px;margin:3px 10px 3px 0;font-size:14px}.pmSpecies input{margin:0!important;padding:0!important}'+
     '.pmSuggest{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 5px 8px;font-size:13px}.pmSuggest input{flex:1 1 180px}'+
     '.pmSuggest button{padding:9px 12px;border-radius:8px;background:#eaf2ec;color:var(--g2);font-weight:700}'+
@@ -206,14 +207,36 @@
     msg.textContent=r.error?friendlyError(r.error,'No pudimos enviar la sugerencia.'):r.data;
     if(!r.error)inp.value='';
   };
+  function formProblem(text,el){
+    var msg=$('sellerMessage');if(msg){msg.textContent=text;msg.className='pmFormProblem'}
+    if(el){el.classList.add('pmNeedsFix');if(el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'});
+      var f=el.matches&&el.matches('input,select')?el:el.querySelector&&el.querySelector('input,select');if(f&&f.focus)try{f.focus({preventScroll:true})}catch(x){f.focus()}}
+  }
+  window.pmFormProblem=formProblem;
+  document.addEventListener('change',function(e){var t=e.target;if(!t)return;
+    var box=t.closest&&t.closest('.pmNeedsFix');if(box&&(t.name!=='pmSpecies'||selectedSpecies().length)){box.classList.remove('pmNeedsFix');var w=$('pmSpeciesWarn');if(w&&selectedSpecies().length)w.remove();var m=$('sellerMessage');if(m&&m.className==='pmFormProblem'){m.textContent='';m.className=''}}
+    if(t.id==='pt'&&t.value)t.classList.remove('pmNeedsFix')});
+  function photosChangedNote(){
+    var id=$('sellerEditId'),msg=$('sellerMessage');if(!id||!id.value||!msg)return;
+    var now=sellerPhotos.map(function(ph){return ph.url||'new'}).join('|'),before=(sellerPhotosOriginal||[]).join('|');
+    if(now!==before){msg.textContent='Cambiaste las fotos. Presiona «Guardar y reenviar a revisión» para enviar el cambio a Paw Mart.';msg.className='pmFormHint'}
+    else if(msg.className==='pmFormHint'){msg.textContent='';msg.className=''}
+  }
+  var baseResetForm=resetSellerProductForm;
+  resetSellerProductForm=function(){var r=baseResetForm.apply(this,arguments);var w=$('pmSpeciesWarn');if(w)w.remove();
+    Array.prototype.forEach.call(document.querySelectorAll('.pmNeedsFix'),function(x){x.classList.remove('pmNeedsFix')});
+    var m=$('sellerMessage');if(m&&(m.className==='pmFormHint'||m.className==='pmFormProblem')){m.textContent='';m.className=''}return r};
+  var baseRenderPhotos=renderPhotoPreview;
+  renderPhotoPreview=function(){var r=baseRenderPhotos.apply(this,arguments);photosChangedNote();return r};
   addProduct=async function(e){
     e.preventDefault();if(!requireBackend())return;
     var session=getSession();if(!session||session.role!=='seller')return;
     var msg=$('sellerMessage'),d=$('pe').value,price=+$('pp').value,old=+$('po').value;
+    if(msg)msg.className='';
     if(!d||expiryDays(d)<0){msg.textContent='No se puede enviar un producto vencido.';return}
     if(old<=price){msg.textContent='El precio normal debe ser mayor que el precio de oferta.';return}
-    var species=selectedSpecies();if(!species.length){msg.textContent='Elige al menos una especie.';return}
-    var type=$('pt').value;if(!type){msg.textContent='Elige una categoría de la lista.';return}
+    var species=selectedSpecies();if(!species.length){formProblem('Elige al menos una especie antes de guardar.',$('pmSpeciesBox'));return}
+    var type=$('pt').value;if(!type){formProblem('Elige una categoría de la lista antes de guardar.',$('pt'));return}
     var sheet=$('pxSheet').value.trim();if(sheet&&!/^https:\/\//i.test(sheet)){msg.textContent='El enlace de la ficha técnica debe empezar con https://';return}
     var editId=$('sellerEditId').value;
     var row={name:$('pn').value.trim(),brand:$('pb').value.trim(),city:$('sellerCity').value.trim(),species:species,product_type:type,
@@ -238,6 +261,8 @@
   editSellerProduct=function(id){
     baseEdit(id);var p=sellerProductsCache.find(function(x){return x.id===id});if(!p)return;
     var sp=p.speciesList||[];document.querySelectorAll('input[name="pmSpecies"]').forEach(function(c){c.checked=sp.indexOf(c.value)>=0});
+    var oldW=$('pmSpeciesWarn');if(oldW)oldW.remove();var sbox=$('pmSpeciesBox');if(sbox)sbox.classList.remove('pmNeedsFix');
+    if(!sp.length&&sbox){var w=document.createElement('p');w.id='pmSpeciesWarn';w.className='pmFormProblem';w.textContent='Este producto aún no tiene especie. Elige al menos una para poder guardar los cambios.';sbox.appendChild(w);sbox.classList.add('pmNeedsFix')}
     var pt=$('pt');if(pt&&p.type&&!Array.prototype.some.call(pt.options,function(o){return o.value===p.type})){var o=document.createElement('option');o.value=p.type;o.textContent=p.type+' (ya no está en la lista)';pt.appendChild(o)}
     if(pt)pt.value=p.type||'';
     $('pxSize').value=p.packageSize||'';$('pxWeight').value=p.weight||'';$('pxIngredient').value=p.activeIngredient||'';$('pxDose').value=p.dose||'';$('pxSheet').value=p.datasheet||'';

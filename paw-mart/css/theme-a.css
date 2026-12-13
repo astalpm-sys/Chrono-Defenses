@@ -1,0 +1,126 @@
+/* Paw Mart · Rediseño A «Clínico fresco»
+   Blanco + verde azulado. Se carga después del estilo base y lo sobrescribe. */
+:root{--g:#0F766E;--g2:#0F766E;--o:#B45309;--cream:#F6F8F8;--ink:#0F172A;--muted:#475569;--line:#E2E8F0;
+ --a-teal:#0F766E;--a-teal-dark:#115E59;--a-teal-soft:#ECFDF5;--a-bg:#F6F8F8;--a-card:#FFFFFF;--a-border:#E2E8F0;--a-border2:#CBD5E1;--a-muted:#475569}
+body.themeA{background:var(--a-bg)!important;color:var(--ink)!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
+body.themeA button,body.themeA input,body.themeA select,body.themeA textarea{font-family:inherit}
+body.themeA h1,body.themeA h2,body.themeA .logo{font-family:"Space Grotesk",Inter,system-ui,sans-serif!important;letter-spacing:-.01em}
+body.themeA a{color:var(--a-teal)}
+body.themeA :focus-visible{outline:3px solid #14B8A6!important;outline-offset:2px}
+
+/* Franja superior y cabecera */
+body.themeA .top{background:var(--a-teal)!important;color:#fff!important;font-weight:500!important;font-size:13px!important;padding:8px 4%!important;align-items:center;gap:12px}
+body.themeA .topNotes{display:flex;gap:24px;flex-wrap:wrap}
+body.themeA .top .helpLink{background:#fff!important;color:var(--a-teal)!important;border-radius:8px!important;font-weight:600!important;padding:6px 12px!important;border:0!important}
+body.themeA .nav{background:#fff!important;border-bottom:1px solid var(--a-border)!important;box-shadow:none!important}
+body.themeA .logo{color:var(--a-teal)!important;font-weight:700!important;font-size:26px!important}
+body.themeA .logo small{background:var(--a-teal-soft)!important;color:var(--a-teal-dark)!important;font-family:Inter,system-ui,sans-serif!important;font-weight:600!important}
+body.themeA .links button{color:var(--ink)!important;font-weight:600!important;border-radius:10px}
+body.themeA .links button:hover{color:var(--a-teal)!important}
+body.themeA .search{border:1px solid var(--a-border2)!important;border-radius:10px!important;min-height:44px;background:#fff!important;max-width:380px}
+body.themeA .navbtn{color:var(--ink)!important;font-weight:600!important}
+body.themeA .navbtn[onclick="showCart()"]{background:var(--a-teal)!important;color:#fff!important;border-radius:10px!important;padding:10px 16px!important}
+body.themeA .navbtn[onclick="showCart()"] b{color:#fff!important}
+body.themeA .profileNav{color:var(--a-teal)!important;border-color:var(--a-border2)!important}
+body.themeA .accountGreeting{color:var(--ink)!important}
+
+/* Botones */
+body.themeA .green,body.themeA button.green{background:var(--a-teal)!important;color:#fff!important;box-shadow:none!important;font-weight:600!important;border-radius:12px!important}
+body.themeA .green:hover,body.themeA button.green:hover{background:var(--a-teal-dark)!important}
+
+/* Banner de ofertas */
+body.themeA .offerBanner{background:linear-gradient(110deg,#115E59,#0F766E 60%,#99F6E4)!important;box-shadow:0 8px 24px #0F766E1f!important;border-radius:20px!important}
+body.themeA .offerDiscount{background:#fff!important;color:var(--a-teal-dark)!important}
+body.themeA #offerActionButton{color:var(--a-teal-dark)!important}
+
+/* Portada */
+body.themeA .heroA{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:28px!important;align-items:center!important;
+ background:#fff!important;border:1px solid var(--a-border)!important;border-radius:20px!important;padding:40px!important;margin:8px 4% 24px!important;min-height:0!important;box-shadow:none!important}
+body.themeA .heroA .heroText{padding:0!important;display:flex;flex-direction:column;gap:16px;background:none!important}
+body.themeA .heroEyebrow{font-size:13px;font-weight:600;color:var(--a-teal);letter-spacing:.08em;text-transform:uppercase}
+body.themeA .heroA h1{margin:0!important;font-size:clamp(30px,3.6vw,44px)!important;line-height:1.1!important;color:var(--ink)!important}
+body.themeA .heroA p{margin:0!important;font-size:17px!important;line-height:1.5!important;color:var(--a-muted)!important}
+body.themeA .heroActions{display:flex;gap:12px;flex-wrap:wrap}
+body.themeA .heroActions .green{width:auto!important;padding:14px 22px!important}
+body.themeA .heroGhost{background:#fff;border:1px solid var(--a-teal);color:var(--a-teal);border-radius:12px;padding:14px 22px;font-weight:600;font-size:15px;cursor:pointer}
+body.themeA .heroGhost:hover{background:var(--a-teal-soft)}
+body.themeA .speciesTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;scroll-margin-top:90px}
+body.themeA .speciesTiles button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border:1px solid transparent;border-radius:16px;padding:20px;cursor:pointer;color:var(--ink);font-size:15px}
+body.themeA .speciesTiles button span{font-size:13px;color:var(--a-muted)}
+body.themeA .speciesTiles button:hover{border-color:var(--a-teal)}
+body.themeA .tileDog{background:#ECFDF5}body.themeA .tileCat{background:#FFF7ED}body.themeA .tileBird{background:#EFF6FF}
+body.themeA .tileRodent{background:#F5F3FF}body.themeA .tileRabbit{background:#FDF2F8}body.themeA .tileOther{background:#F0F9FF}
+body.themeA #cats{display:none!important}
+
+/* Beneficios y Paw Points */
+body.themeA .benefits{margin:0 4% 24px!important;background:#fff!important;border:1px solid var(--a-border)!important;box-shadow:none!important;border-radius:16px!important}
+body.themeA .benefits div{border-color:var(--a-border)!important;font-weight:600!important;color:var(--ink)}
+body.themeA .benefits span{color:var(--a-muted)}
+body.themeA .pawPointsSection{background:#fff!important;border:1px solid var(--a-border)!important;box-shadow:none!important}
+body.themeA .pawPointsEyebrow{color:var(--a-teal)!important}
+body.themeA .pawPointsSection h2{color:var(--ink)!important}
+body.themeA .pawPointsSteps article{background:var(--a-bg)!important;border-color:var(--a-border)!important}
+body.themeA .pawPointsNote{background:var(--a-teal-soft)!important;border-color:#A7F3D0!important;color:var(--a-teal-dark)!important}
+body.themeA .pawPointsDetailsAction button{background:#fff!important;color:var(--a-teal)!important;border:1px solid var(--a-teal)!important}
+
+/* Catálogo: filtros al costado y tarjetas en 3 columnas */
+body.themeA #shop h2{color:var(--ink)!important;font-size:22px!important}
+body.themeA .pmCatalog{display:grid;grid-template-columns:minmax(240px,280px) minmax(0,1fr);gap:24px;align-items:start;margin-top:12px}
+body.themeA .pmCatalog .categoryFilters{display:flex!important;flex-direction:column!important;gap:14px!important;align-items:stretch!important;
+ background:#fff!important;border:1px solid var(--a-border)!important;border-radius:16px!important;padding:20px!important;margin:0!important;position:sticky;top:96px;max-height:calc(100vh - 112px);overflow:auto}
+body.themeA .categoryFilters .filterIntro h3{color:var(--ink)!important;font-size:17px!important;font-family:"Space Grotesk",Inter,sans-serif}
+body.themeA .categoryFilters .filterIntro p{color:var(--a-muted)!important;font-size:13px!important}
+body.themeA .categoryFilters label{color:var(--ink)!important;font-size:13px!important;font-weight:600!important}
+body.themeA .categoryFilters select,body.themeA .categoryFilters input{border:1px solid var(--a-border2)!important;border-radius:10px!important;min-height:44px!important;color:var(--ink)!important;background-color:#fff!important}
+body.themeA .categoryFilters .clearFilters{background:var(--a-teal-soft)!important;color:var(--a-teal-dark)!important;font-weight:600!important;width:100%}
+body.themeA .pmResults{min-width:0;display:flex;flex-direction:column;gap:14px}
+body.themeA .pmResultsHead{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px}
+body.themeA .pmResultsHead .filterSummary{margin:0!important;color:var(--a-muted)!important;font-weight:600}
+body.themeA .pmResultsHead label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--a-muted);font-weight:600}
+body.themeA .pmResultsHead select{min-height:40px;border:1px solid var(--a-border2);border-radius:10px;padding:6px 10px;background:#fff;color:var(--ink)}
+body.themeA .pmResults .notice{background:#fff!important;border:1px solid var(--a-border)!important;color:var(--a-muted)!important;border-radius:12px!important;font-size:13px!important;margin:0!important}
+body.themeA .products{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
+body.themeA .product{background:#fff!important;border:1px solid var(--a-border)!important;border-radius:16px!important;padding:0 0 16px!important;overflow:hidden;display:flex;flex-direction:column;box-shadow:none!important}
+body.themeA .product>*:not(.pic):not(.badge){margin-left:16px!important;margin-right:16px!important}
+body.themeA .product .pic{height:auto!important;aspect-ratio:4/3;border-radius:0!important;background:#F1F5F9!important;margin:0 0 12px!important}
+body.themeA .product .pic img{width:100%;height:100%;object-fit:cover}
+body.themeA .product h3{font-size:16px!important;line-height:1.3!important;margin:4px 16px 6px!important;color:var(--ink)!important}
+body.themeA .product .productMeta{font-size:12.5px!important;color:var(--a-muted)!important;margin-top:2px!important;margin-bottom:4px!important}
+body.themeA .product .badge{top:12px!important;left:12px!important;background:var(--a-teal)!important;color:#fff!important;font-weight:700!important;z-index:2}
+body.themeA .product.soldOut .badge{background:#334155!important}
+body.themeA .product .price{color:var(--a-teal)!important;font-size:20px!important;font-weight:700!important;margin-top:6px!important}
+body.themeA .product .price .old{color:#64748B!important;font-size:13px!important;font-weight:400!important}
+body.themeA .product .expiry{background:#FEF3C7!important;color:#78350F!important;border-radius:8px!important;font-size:13px!important;padding:6px 10px!important;margin:8px 16px!important;align-self:flex-start}
+body.themeA .product>button{margin-top:auto!important;width:auto!important;background:#fff!important;color:var(--a-teal)!important;border:1px solid var(--a-teal)!important;border-radius:10px!important;padding:12px!important;font-weight:600!important}
+body.themeA .product>button:hover{background:var(--a-teal)!important;color:#fff!important}
+body.themeA .product>button:disabled{border-color:var(--a-border2)!important;color:var(--a-muted)!important;background:#F8FAFC!important}
+body.themeA .product>button:disabled:hover{background:#F8FAFC!important;color:var(--a-muted)!important}
+
+/* Secciones, mi cuenta y pie de página */
+body.themeA .section h2{color:var(--ink)!important}
+body.themeA #about .cat{background:#fff!important;border:1px solid var(--a-border)!important}
+body.themeA .dash{background:var(--a-bg)!important}
+body.themeA .side{background:#fff!important;border:1px solid var(--a-border)!important}
+body.themeA .panel{background:#fff!important;border:1px solid var(--a-border)!important}
+body.themeA .pm-footer{background:#0F172A!important;color:#E2E8F0!important}
+body.themeA .pm-footer p{color:#CBD5E1!important}
+body.themeA .pm-footer .footerHelpButton{color:var(--a-teal-dark)!important}
+
+@media(max-width:1100px){body.themeA .products{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:900px){
+ body.themeA .heroA{grid-template-columns:1fr!important;padding:28px!important}
+ body.themeA .pmCatalog{grid-template-columns:1fr}
+ body.themeA .pmCatalog .categoryFilters{position:static;max-height:none;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.themeA .categoryFilters .filterIntro,body.themeA .categoryFilters .clearFilters{grid-column:1/-1!important}
+}
+@media(max-width:600px){
+ body.themeA .heroA{padding:22px!important;margin:8px 4% 18px!important}
+ body.themeA .speciesTiles button{padding:14px}
+ body.themeA .pmCatalog .categoryFilters{grid-template-columns:1fr!important}
+ body.themeA .products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ body.themeA .product>*:not(.pic):not(.badge){margin-left:10px!important;margin-right:10px!important}
+ body.themeA .product h3{margin:4px 10px!important;font-size:15px!important}
+ body.themeA .product .expiry{margin:6px 10px!important;font-size:12px!important}
+ body.themeA .topNotes span+span{display:none}
+}
+@media(max-width:380px){body.themeA .products{grid-template-columns:1fr!important}}

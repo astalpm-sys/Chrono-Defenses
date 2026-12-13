@@ -26,6 +26,37 @@
     var c=client();if(!c)return [];
     var r=await c.rpc('list_regions');REGIONS=r.error?[]:(r.data||[]);return REGIONS;
   }
+  // ---- Recetas ----------------------------------------------------------
+  var RX_BUCKET='prescriptions',RX_MAX=5*1024*1024,RX_TYPES={'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+  function rxCartNames(){
+    var list=typeof products!=='undefined'?products:[];
+    return (typeof cart!=='undefined'?cart:[]).filter(function(c){
+      if(c.rx)return true;var p=list.find(function(x){return x.id&&x.id===c.id});return !!(p&&p.rx)}).map(function(c){return c.name});
+  }
+  function rxFilesError(files,min){
+    if(files.length<min)return 'Sube la receta médica veterinaria (PDF o foto).';
+    if(files.length>3)return 'Puedes subir hasta 3 archivos de receta.';
+    for(var i=0;i<files.length;i++){if(!RX_TYPES[files[i].type])return 'La receta debe ser PDF, JPG, PNG o WEBP.';if(files[i].size>RX_MAX)return 'Cada archivo de receta puede pesar hasta 5 MB.'}
+    return null;
+  }
+  async function rxUpload(files){
+    var s=getSession(),c=client(),paths=[];
+    try{for(var i=0;i<files.length;i++){
+      var path=s.id+'/receta-'+Date.now()+'-'+i+'.'+RX_TYPES[files[i].type];
+      var r=await c.storage.from(RX_BUCKET).upload(path,files[i],{contentType:files[i].type,upsert:false});
+      if(r.error)throw r.error;paths.push(path)}}
+    catch(e){if(paths.length)c.storage.from(RX_BUCKET).remove(paths).catch(function(){});throw e}
+    return paths;
+  }
+  function rxRemove(paths){if(paths&&paths.length)client().storage.from(RX_BUCKET).remove(paths).catch(function(){})}
+  function rxFilesButtons(files){
+    return (files||[]).map(function(f,i){return '<button type="button" class="pmLink" data-rxfile="'+esc(f)+'">Ver receta'+(files.length>1?' '+(i+1):'')+'</button>'}).join(' · ');
+  }
+  function bindRxFiles(root){
+    root.querySelectorAll('[data-rxfile]').forEach(function(b){b.addEventListener('click',function(){if(window.pmOpenPrivateFile)window.pmOpenPrivateFile(RX_BUCKET,b.getAttribute('data-rxfile'))})});
+  }
+  function rxBadge(r){var cls=r.status==='approved'?'ok':r.status==='rejected'?'bad':'warn';return '<span class="pmRxSt '+cls+'">'+esc(r.status_label)+'</span>'}
+
   function cartItems(){return (typeof cart!=='undefined'?cart:[]).filter(function(p){return p.id}).map(function(p){return {product_id:p.id,quantity:p.qty||1}})}
 
   // ---- Modal genérico ---------------------------------------------------
@@ -39,12 +70,16 @@
   }
 
   // ---- Checkout ---------------------------------------------------------
-  var quoteState={ok:false};
+  var quoteState={ok:false},rxBlocked=false,rxNeeded=false;
   async function openCheckout(){
     if(typeof cart==='undefined'||!cart.length){alert('Tu canasta está vacía. Agrega productos antes de continuar.');return}
     if(typeof requireBackend==='function'&&!requireBackend())return;
     if(!cartItems().length){alert('Los productos de tu canasta ya no están disponibles. Vuelve a agregarlos desde la tienda.');return}
     var session=typeof getSession==='function'?getSession():null;
+    var rxNames=rxCartNames();rxNeeded=rxNames.length>0;rxBlocked=rxNeeded&&!session;
+    var rxBlock=!rxNeeded?'':session?
+      '<div class="pmRxBox"><b>Receta médica veterinaria</b><p>'+esc(rxNames.join(', '))+' requiere'+(rxNames.length>1?'n':'')+' receta. Sube una foto o PDF de la receta (hasta 3 archivos de 5 MB). Solo la ven el equipo veterinario de Paw Mart y el vendedor, y se revisa antes del envío.</p><input type="file" id="coRx" multiple accept="application/pdf,image/jpeg,image/png,image/webp"></div>':
+      '<div class="pmRxBox"><b>Tu canasta tiene productos con receta</b><p>'+esc(rxNames.join(', '))+' requiere'+(rxNames.length>1?'n':'')+' receta médica veterinaria. Para comprarlos, <button type="button" class="pmLink" id="pmCoLoginRx">inicia sesión o crea tu cuenta</button>: así tu receta queda guardada de forma privada. También puedes quitarlos de la canasta y comprar el resto como invitado.</p></div>';
     var m=modal('pmCheckout','Datos para tu pedido'),body=m.querySelector('.pmBody');
     body.innerHTML=
       (session?'':'<p class="pmHint">Puedes comprar sin crear una cuenta. Si ya tienes cuenta, <button type="button" class="pmLink" id="pmCoLogin">inicia sesión</button> para ver tus pedidos en «Mis pedidos».</p>')+
@@ -60,8 +95,9 @@
       '<label>Indicaciones para el despacho (opcional)<input id="coNotes" maxlength="300"></label>'+
       '<div id="coQuote" class="pmQuote"><p class="pmHint">Elige tu región para ver el costo de despacho de cada vendedor.</p></div>'+
       '<p class="notice">Aún no se cobra en línea: registramos tu pedido y Paw Mart te contactará para el pago. Cada vendedor despacha sus propios productos.</p>'+
-      '<p class="pmFieldMsg" id="coMsg" aria-live="polite"></p>'+
+      rxBlock+'<p class="pmFieldMsg" id="coMsg" aria-live="polite"></p>'+
       '<button class="green" type="submit" id="coSubmit" disabled>Registrar pedido</button></form>';
+    var loginRx=$('pmCoLoginRx');if(loginRx)loginRx.addEventListener('click',function(){m.classList.remove('show');if(typeof closeModal==='function')closeModal('cartModal');if(typeof openAccount==='function')openAccount()});
     var login=$('pmCoLogin');if(login)login.addEventListener('click',function(){m.classList.remove('show');if(typeof closeModal==='function')closeModal('cartModal');if(typeof openAccount==='function')openAccount()});
     if(typeof closeModal==='function')closeModal('cartModal');
     m.classList.add('show');
@@ -95,7 +131,8 @@
         return '<tr><td>'+esc(s.seller)+'</td><td>'+clp(s.subtotal)+'</td><td>'+ship+extra+days+'</td></tr>'}).join('')+
       '</tbody></table><div class="pmTotals"><span>Productos <b>'+clp(q.subtotal)+'</b></span><span>Despacho <b>'+clp(q.shipping)+'</b></span><span class="pmGrand">Total <b>'+clp(q.total)+'</b></span></div>'+
       (q.all_ship?'':'<p class="pmFieldMsg">Algunos vendedores no despachan a tu región. Quita esos productos de la canasta o elige otra dirección.</p>');
-    btn.disabled=!q.all_ship;
+    btn.disabled=!q.all_ship||rxBlocked;
+    if(rxBlocked)box.insertAdjacentHTML('beforeend','<p class="pmFieldMsg">Inicia sesión para comprar los productos con receta, o quítalos de la canasta.</p>');
   }
 
   async function submitCheckout(e){
@@ -108,16 +145,25 @@
     if(!buyer.name||!buyer.email||!buyer.phone||!buyer.region||!buyer.commune||!buyer.address){msg.textContent='Completa todos los datos obligatorios.';return}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(buyer.email)){msg.textContent='Revisa tu correo electrónico.';return}
     if(!quoteState.ok){msg.textContent='Algunos vendedores no despachan a tu región.';return}
+    if(rxBlocked){msg.textContent='Inicia sesión para comprar los productos con receta, o quítalos de la canasta.';return}
+    var rxFiles=rxNeeded&&$('coRx')?Array.prototype.slice.call($('coRx').files):[],rxPaths=[];
+    if(rxNeeded){var bad=rxFilesError(rxFiles,1);if(bad){msg.textContent=bad;return}}
     btn.disabled=true;btn.textContent='Registrando…';
+    if(rxNeeded){
+      try{msg.textContent='Subiendo receta…';rxPaths=await rxUpload(rxFiles);msg.textContent=''}
+      catch(err){btn.disabled=false;btn.textContent='Registrar pedido';msg.textContent=errMsg(err,'No pudimos subir la receta. Inténtalo nuevamente.');return}
+      buyer.prescription_paths=rxPaths;
+    }
     var r=await client().rpc('create_order_checkout',{p_items:cartItems(),p_buyer:buyer});
     btn.textContent='Registrar pedido';
-    if(r.error){btn.disabled=false;msg.textContent=errMsg(r.error,'No pudimos registrar tu pedido. Inténtalo nuevamente.');return}
+    if(r.error){rxRemove(rxPaths);btn.disabled=false;msg.textContent=errMsg(r.error,'No pudimos registrar tu pedido. Inténtalo nuevamente.');return}
     var d=r.data||{};
     cart=[];if(typeof updateCart==='function')updateCart();
     $('pmCheckout').querySelector('.pmBody').innerHTML=
       '<div class="pmDone"><p class="pmDoneCode">Pedido <b>'+esc(d.code)+'</b></p>'+
       '<p>Total: <b>'+clp(d.total)+'</b> ('+clp(d.subtotal)+' en productos y '+clp(d.shipping)+' de despacho).</p>'+
       '<p>No se ha realizado ningún cobro: Paw Mart te contactará al correo '+esc(buyer.email)+' para el pago.</p>'+
+      (d.prescription?'<p>Tu receta quedó por validar. Un médico veterinario la revisa antes del envío; verás el resultado en «Mis pedidos».</p>':'')+
       (d.guest?'<p>Guarda tu código. Puedes seguir el pedido con el código y tu correo en «Seguir mi pedido».</p>':'<p>Puedes revisarlo en «Mis pedidos».</p>')+
       '<button class="green" type="button" id="pmDoneOk">Entendido</button></div>';
     $('pmDoneOk').addEventListener('click',function(){$('pmCheckout').classList.remove('show')});
@@ -156,26 +202,47 @@
     var sec=$('ordersSection'),out=$('ordersContent');if(!sec||!out)return;sec.style.display='block';
     var session=getSession();if(!session||!client()){out.innerHTML='<p>Inicia sesión para ver tus pedidos.</p>';return}
     out.innerHTML='<p>Cargando…</p>';
-    var r=await client().rpc('list_my_orders');
+    var both=await Promise.all([client().rpc('list_my_orders'),client().rpc('list_my_order_prescriptions')]),r=both[0];
     if(r.error){console.error(r.error);out.innerHTML='<p>No pudimos cargar tus pedidos. Recarga la página.</p>';return}
-    var orders=r.data||[];
+    var orders=r.data||[],rxBy={};
+    (both[1].error?[]:(both[1].data||[])).forEach(function(x){(rxBy[x.code]=rxBy[x.code]||[]).push(x)});
     out.innerHTML=orders.length?orders.map(function(o){
       return '<article class="profileCase"><div class="profileCaseTop"><b>'+esc(o.code)+'</b><span>'+esc(o.status)+'</span></div>'+
         '<p><b>Fecha:</b> '+new Date(o.created_at).toLocaleString('es-CL')+' · <b>Total:</b> '+clp(o.total)+(o.shipping!=null?' <small>(incluye '+clp(o.shipping)+' de despacho)</small>':'')+'</p>'+
         (o.region?'<p><b>Despacho a:</b> '+esc(o.commune||'')+', '+esc(o.region)+'</p>':'')+
         (o.items||[]).map(function(i){return '<p>'+esc(i.quantity)+' × '+esc(i.product_name)+' · '+clp(i.unit_price)+' c/u</p>'}).join('')+
-        shipmentsHtml(o.shipments)+'</article>'}).join(''):'<p>Aún no tienes pedidos registrados.</p>';
+        shipmentsHtml(o.shipments)+buyerRxHtml(o,rxBy[o.code]||[])+'</article>'}).join(''):'<p>Aún no tienes pedidos registrados.</p>';
+    bindRxFiles(out);
+    out.querySelectorAll('.pmRxResend button').forEach(function(b){b.addEventListener('click',async function(){
+      var f=b.closest('.pmRxResend'),inp=f.querySelector('input[type=file]'),msg=f.querySelector('.pmFieldMsg'),files=Array.prototype.slice.call(inp.files);
+      var bad=rxFilesError(files,1);if(bad){msg.textContent=bad;return}
+      b.disabled=true;msg.textContent='Subiendo receta…';var paths=[];
+      try{paths=await rxUpload(files)}catch(err){b.disabled=false;msg.textContent=errMsg(err,'No pudimos subir la receta.');return}
+      var res=await client().rpc('resubmit_my_prescription',{p_code:f.getAttribute('data-code'),p_paths:paths});
+      if(res.error){rxRemove(paths);b.disabled=false;msg.textContent=errMsg(res.error,'No pudimos enviar la receta.');return}
+      window.showMyOrders();
+    })});
     sec.scrollIntoView({behavior:'smooth',block:'start'});
   };
+
+  function buyerRxHtml(o,list){
+    if(!list.length)return '';
+    var rejected=list.some(function(x){return x.status==='rejected'});
+    var closed=['Cancelado','Reembolsado','Entregado'].indexOf(o.status||'')>=0;
+    return '<div class="pmRxLine">'+list.map(function(x){
+      return '<p><b>Receta'+(list.length>1?' ('+esc(x.seller)+')':'')+':</b> '+rxBadge(x)+(x.status==='rejected'&&x.notes?' <small>Motivo: '+esc(x.notes)+'</small>':'')+' '+rxFilesButtons(x.files)+'</p>'}).join('')+
+      (rejected&&!closed?'<div class="pmRxResend" data-code="'+esc(o.code)+'"><small>Sube una nueva receta (PDF o foto, hasta 3 archivos):</small><input type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp"><button type="button" class="navbtn">Enviar nueva receta</button><p class="pmFieldMsg" aria-live="polite"></p></div>':'')+'</div>';
+  }
 
   // ---- Vendedor: Mis ventas con despacho ------------------------------
   window.showMySales=async function(){
     var sec=$('salesSection'),out=$('salesContent');if(!sec||!out)return;sec.style.display='block';
     var session=getSession();if(!session||!client()){out.innerHTML='<p>Inicia sesión para ver tus ventas.</p>';return}
     out.innerHTML='<p>Cargando…</p>';
-    var r=await client().rpc('list_my_sales');
+    var both=await Promise.all([client().rpc('list_my_sales'),client().rpc('list_my_sale_prescriptions')]),r=both[0];
     if(r.error){console.error(r.error);out.innerHTML='<p>No pudimos cargar tus ventas. Recarga la página.</p>';return}
-    var rows=Array.isArray(r.data)?r.data:[];
+    var rows=Array.isArray(r.data)?r.data:[],rxBy={};
+    (both[1].error?[]:(both[1].data||[])).forEach(function(x){rxBy[x.code]=x});
     if(!rows.length){out.innerHTML='<p>Aún no tienes ventas registradas.</p>';sec.scrollIntoView({behavior:'smooth',block:'start'});return}
     out.innerHTML=rows.map(function(o){
       var total=(o.items||[]).reduce(function(v,i){return v+(Number(i.line_total)||0)},0),sh=o.shipment,actions='';
@@ -189,11 +256,30 @@
       }
       var who=o.buyer_name?'<p><b>Comprador:</b> '+esc(o.buyer_name)+(o.buyer_phone?' · '+esc(o.buyer_phone):'')+'</p>':'';
       var dest=o.region?'<p><b>Despacho a:</b> '+(o.address?esc(o.address)+', ':'')+esc(o.commune||'')+', '+esc(o.region)+(o.notes?' · '+esc(o.notes):'')+'</p>':'';
+      var rx=rxBy[o.code],rxHtml='';
+      if(rx){
+        var canReview=(!sh||['shipped','delivered'].indexOf(sh.status)<0)&&['cancelled','refunded'].indexOf(o.status)<0;
+        rxHtml='<div class="pmRxLine" data-rx="'+esc(rx.id)+'"><p><b>Receta:</b> '+rxBadge(rx)+(rx.reviewer_role?' <small>(revisó '+(rx.reviewer_role==='equipo'?'el equipo de Paw Mart':'tu tienda')+')</small>':'')+' '+rxFilesButtons(rx.files)+'</p>'+
+          (rx.notes?'<p><small>Comentario: '+esc(rx.notes)+'</small></p>':'')+
+          '<p><small>Productos con receta: '+esc((rx.items||[]).map(function(i){return i.quantity+' × '+i.product_name}).join(', '))+'</small></p>'+
+          (canReview&&rx.status!=='approved'?'<div class="pmRxActs"><button type="button" class="green" data-rxdec="approved">Aprobar receta</button>'+(rx.status==='pending'?'<button type="button" class="navbtn" data-rxdec="rejected">Rechazar receta</button>':'')+'</div>':'')+
+          (rx.status!=='approved'?'<p class="pmHint">No podrás marcar el envío como enviado hasta que la receta esté aprobada (por tu tienda o por el equipo de Paw Mart).</p>':'')+'</div>';
+      }
       var shipLine=sh?'<p><b>Despacho:</b> '+esc(sh.status_label)+(sh.tracking_number?' · '+esc(sh.courier||'')+' '+esc(sh.tracking_number):'')+'</p>':'';
       return '<article class="profileCase"><div class="profileCaseTop"><b>'+esc(o.code)+'</b><span>'+esc(o.status_label)+'</span></div>'+
         '<p><b>Fecha:</b> '+new Date(o.created_at).toLocaleString('es-CL')+' · <b>Tus productos:</b> '+clp(total)+'</p>'+who+dest+
         (o.items||[]).map(function(i){return '<p>'+esc(i.quantity)+' × '+esc(i.product_name)+' · '+clp(i.unit_price)+' c/u</p>'}).join('')+
-        shipLine+(!paid&&o.status==='pending'?'<p class="pmHint">Prepara el envío cuando Paw Mart confirme el pago. Los datos de despacho aparecen al confirmarse.</p>':'')+actions+'<p class="pmFieldMsg" aria-live="polite"></p></article>'}).join('');
+        rxHtml+shipLine+(!paid&&o.status==='pending'?'<p class="pmHint">Prepara el envío cuando Paw Mart confirme el pago. Los datos de despacho aparecen al confirmarse.</p>':'')+actions+'<p class="pmFieldMsg" aria-live="polite"></p></article>'}).join('');
+    bindRxFiles(out);
+    out.querySelectorAll('.pmRxLine button[data-rxdec]').forEach(function(b){b.addEventListener('click',async function(){
+      var line=b.closest('.pmRxLine'),art=b.closest('.profileCase'),msg=art.querySelector('.pmFieldMsg'),dec=b.getAttribute('data-rxdec'),notes=null;
+      if(dec==='rejected'){notes=prompt('¿Por qué rechazas la receta? El comprador verá este motivo para corregirla.','');if(notes===null)return;notes=notes.trim();if(!notes){msg.textContent='Escribe el motivo del rechazo.';return}}
+      else if(!confirm('¿Aprobar la receta? Confirma que la revisaste y corresponde a los productos del pedido.'))return;
+      b.disabled=true;
+      var res=await client().rpc('review_prescription',{p_id:line.getAttribute('data-rx'),p_decision:dec,p_notes:notes});
+      if(res.error){b.disabled=false;msg.textContent=errMsg(res.error,'No pudimos guardar la revisión.');return}
+      window.showMySales();
+    })});
     out.querySelectorAll('.pmShipForm button[data-act]').forEach(function(b){b.addEventListener('click',async function(){
       var f=b.closest('.pmShipForm'),art=b.closest('.profileCase'),msg=art.querySelector('.pmFieldMsg');
       var get=function(k){var i=f.querySelector('[data-f="'+k+'"]');return i?i.value.trim():''};
@@ -269,6 +355,10 @@
     '.pmShipping{border:1px solid #E2E8F0;border-radius:14px;padding:16px;margin:16px 0;background:#fff;display:flex;flex-direction:column;gap:12px}.pmShipping h3{margin:0}'+
     '.pmShipping label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}.pmShipping input[type=number],.pmShipping input:not([type]){min-height:42px;border:1px solid #CBD5E1;border-radius:10px;padding:6px 10px}'+
     '.pmRegions{border:1px solid #E2E8F0;border-radius:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 12px;padding:12px}.pmRegions label{flex-direction:row;align-items:center;font-weight:500}.pmRegions .pmAll{grid-column:1/-1;font-weight:700}'+
-    '.top .pmTrackLink{margin-right:8px}';
+    '.top .pmTrackLink{margin-right:8px}'+
+    '.pmRxBox{border:1px solid #c7d2fe;background:#eef2ff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}.pmRxBox p{margin:0;font-size:14px}.pmRxBox input[type=file]{min-height:0;padding:8px;background:#fff}'+
+    '.pmRxLine{border-top:1px dashed #CBD5E1;margin-top:8px;padding-top:6px}.pmRxLine p{margin:4px 0}.pmRxActs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.pmRxActs .green{width:auto!important}'+
+    '.pmRxSt{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}.pmRxSt.ok{background:#e7f2e9;color:#1d5a3a}.pmRxSt.warn{background:#fff2d8;color:#80551b}.pmRxSt.bad{background:#fde8e8;color:#8a1f1f}'+
+    '.pmRxResend{display:flex;flex-direction:column;gap:6px;margin-top:6px}.pmRxResend input{min-height:0}';
   document.head.appendChild(css);
 })();

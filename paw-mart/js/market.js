@@ -23,7 +23,9 @@
     '.pmNote{display:block;font-size:12px;margin-top:5px;padding:6px 8px;border-radius:8px}'+
     '.pmNote.bad{background:#fde8e8;color:#8a1f1f}.pmNote.warn{background:#fff2d8;color:#80551b}.pmNote.info{background:#e7f2e9;color:#1d5a3a}'+
     '.pmBanner{background:#fde8e8;color:#8a1f1f;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px}'+
-    '.pmAlertsList p{margin:6px 0}';
+    '.pmAlertsList p{margin:6px 0}'+
+    '.pmRxTag{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;margin:2px 0 4px}'+
+    '.pmRxCheck{display:flex;gap:8px;align-items:center;margin:5px;font-size:14px;font-weight:600}.pmRxCheck input{margin:0!important;width:auto!important}#pxRxHint{display:block;margin:0 5px 8px;font-size:12px;color:#556}';
   document.head.appendChild(css);
 
   /* ---------- filtros de la tienda ---------- */
@@ -72,6 +74,7 @@
     p.dose=r.dose||'';p.datasheet=r.datasheet_url||'';
     p.createdAt=r.created_at||r.updated_at||'';
     p.daysToExpiry=(r.days_to_expiry==null?null:Number(r.days_to_expiry));p.expired=!!r.expired;
+    p.rx=!!r.requires_prescription;p.rxHidden=!!r.rx_hidden;
     return p;
   };
   function mySellerId(){var s=getSession();return s&&s.profile&&s.profile.seller_id||null}
@@ -93,7 +96,7 @@
       sold?'<button class="pmAlert" type="button" onclick="requestStockAlert(\''+esc(p.id)+'\')">Avísame cuando vuelva</button>':
       '<button onclick="addCart('+i+')">Agregar al carrito</button>';
     return '<article class="product'+(sold?' soldOut':'')+'"><span class="badge">'+badge+'</span>'+productPicBlock(p)+
-      '<h3>'+esc(p.name)+'</h3><p class="productMeta"><strong>Marca:</strong> '+esc(p.brand||'No especificada')+'</p>'+
+      '<h3>'+esc(p.name)+'</h3>'+(p.rx?'<span class="pmRxTag" title="Al comprar se pide la receta. La revisa un médico veterinario antes del envío.">℞ Requiere receta veterinaria</span>':'')+'<p class="productMeta"><strong>Marca:</strong> '+esc(p.brand||'No especificada')+'</p>'+
       '<p class="productMeta">📍 '+esc(p.city||'Ciudad no indicada')+(p.sellerName?' · Vende '+esc(p.sellerName):'')+'</p>'+
       '<div class="price">'+money(p.price)+' <span class="old">'+money(p.old||p.price)+'</span></div>'+
       '<span class="expiry">Vence: '+esc(formatExp(p.exp))+' · '+expiryRemaining(p.exp)+'</span>'+
@@ -177,6 +180,12 @@
       pt.insertAdjacentElement('afterend',d);
     }
     var ps=$('ps');if(ps){ps.min='0';ps.placeholder='Unidades disponibles (0 = agotado)'}
+    if(!$('pxRx')&&fs){
+      var rx=document.createElement('div');
+      rx.innerHTML='<label class="pmRxCheck"><input type="checkbox" id="pxRx"> Requiere receta médica veterinaria</label><small id="pxRxHint"></small>';
+      fs.insertAdjacentElement('afterend',rx);
+      if(window.pmRefreshRxHint)window.pmRefreshRxHint();
+    }
     if(!$('pmExtras')){
       var anchor=$('pimg')?$('pimg').previousElementSibling:null;
       var det=document.createElement('details');det.id='pmExtras';det.className='pmExtras';
@@ -210,7 +219,7 @@
     var row={name:$('pn').value.trim(),brand:$('pb').value.trim(),city:$('sellerCity').value.trim(),species:species,product_type:type,
       life_stage:$('pa').value,price:price,regular_price:old,expiry:d,lot:$('pl').value.trim(),stock:+$('ps').value,
       package_size:$('pxSize').value.trim(),weight:$('pxWeight').value.trim(),active_ingredient:$('pxIngredient').value.trim(),
-      dose:$('pxDose').value.trim(),datasheet_url:sheet};
+      dose:$('pxDose').value.trim(),datasheet_url:sheet,requires_prescription:!!($('pxRx')&&$('pxRx').checked)};
     if(sellerPhotos.length<PRODUCT_PHOTO_MIN){msg.textContent=PRODUCT_PHOTO_MIN===1?'Agrega al menos una foto del producto.':'Agrega al menos '+PRODUCT_PHOTO_MIN+' fotos del producto.';return}
     if(sellerPhotos.length>PRODUCT_PHOTO_LIMIT){msg.textContent='Puedes subir hasta '+PRODUCT_PHOTO_LIMIT+' fotos por producto.';return}
     var uploaded=[],urls=[],toUpload=sellerPhotos.filter(function(ph){return ph.file}).length,done=0;
@@ -233,6 +242,7 @@
     if(pt)pt.value=p.type||'';
     $('pxSize').value=p.packageSize||'';$('pxWeight').value=p.weight||'';$('pxIngredient').value=p.activeIngredient||'';$('pxDose').value=p.dose||'';$('pxSheet').value=p.datasheet||'';
     if(p.packageSize||p.weight||p.activeIngredient||p.dose||p.datasheet)$('pmExtras').open=true;
+    var rx=$('pxRx');if(rx){rx.checked=!!p.rx;if(window.pmRefreshRxHint)window.pmRefreshRxHint()}
   };
 
   /* ---------- avisos de vencimiento para el vendedor ---------- */
@@ -242,6 +252,8 @@
     if(p.expired||days<0)return '<span class="pmNote bad">Vencido: ya no se muestra en la tienda. Retíralo de tu stock.</span>';
     var sug=suggestedDiscount(days),off=discountPercent(p),out='';
     if(sug&&off<sug)out+='<span class="pmNote warn">Vence en '+days+' día'+(days===1?'':'s')+'. Te sugerimos un descuento de al menos '+sug+'% (hoy tiene '+off+'%). Si quieres, edítalo; el precio no cambia solo.</span>';
+    if(p.rxHidden)out+='<span class="pmNote warn">Requiere receta: no se muestra en la tienda hasta que Paw Mart apruebe tu verificación con autorización sanitaria.</span>';
+    else if(p.rx)out+='<span class="pmNote info">Requiere receta: el comprador sube la receta y se valida antes del envío.</span>';
     if(Number(p.stock)<1)out+='<span class="pmNote info">Agotado: se muestra en la tienda como agotado. Edítalo para reponer stock.</span>';
     return out;
   }

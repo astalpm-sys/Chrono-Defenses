@@ -14,7 +14,7 @@ body.themeA .topNotes{display:flex;gap:24px;flex-wrap:wrap}
 body.themeA .top>span:last-child{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
 body.themeA .top .helpLink{background:#F5C542!important;color:#173B30!important;border-radius:8px!important;font-weight:700!important;padding:6px 12px!important;border:0!important;margin:0!important;box-shadow:0 2px 7px #001d1433!important}
 body.themeA .top .helpLink:hover{background:#ffda68!important}
-body.themeA .pm-footer .footerHelpButton{margin-right:8px}
+body.themeA .pm-footer .footerHelpButton{margin-right:10px!important}
 body.themeA .nav{background:#fff!important;border-bottom:1px solid var(--a-border)!important;box-shadow:none!important}
 body.themeA .logo{color:var(--a-teal)!important;font-weight:700!important;font-size:26px!important}
 body.themeA .logo small{background:var(--a-teal-soft)!important;color:var(--a-teal-dark)!important;font-family:Inter,system-ui,sans-serif!important;font-weight:600!important}

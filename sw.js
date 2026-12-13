@@ -1,4 +1,4 @@
-const CACHE_NAME = 'defensas-pwa-v9';
+const CACHE_NAME = 'defensas-pwa-v10';
 const APP_FILES = ['./','./index.html','./manifest.webmanifest','./icon.svg'];
 const PDFJS_FILES = [
  'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs',
@@ -32,6 +32,14 @@ self.addEventListener('fetch',event=>{
      if(response&&(response.ok||response.type==='opaque'))cache.put(event.request,response.clone()).catch(()=>{});
      return response;
     }catch(err){return await cache.match(event.request)||Response.error()}
+   }
+   const isPage=event.request.mode==='navigate'||/\/(index\.html)?$/.test(url.pathname);
+   if(isPage&&url.origin===self.location.origin){
+    try{
+     const response=await fetch(event.request,{cache:'no-store'});
+     if(response&&response.ok)cache.put(event.request,response.clone()).catch(()=>{});
+     return response;
+    }catch(err){return await cache.match(event.request)||await cache.match('./index.html')||Response.error()}
    }
    const cached=await cache.match(event.request);
    if(cached)return cached;

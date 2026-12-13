@@ -26,6 +26,51 @@
     var c=client();if(!c)return [];
     var r=await c.rpc('list_regions');REGIONS=r.error?[]:(r.data||[]);return REGIONS;
   }
+  // ---- Pago por transferencia y despacho en Talca ----------------------
+  var PAYINFO=null,RC_BUCKET='payment-receipts';
+  async function loadPayInfo(force){
+    if(PAYINFO&&!force)return PAYINFO;
+    var c=client();if(!c)return {};
+    var r=await c.rpc('get_checkout_payment_info');PAYINFO=r.error?{}:(r.data||{});return PAYINFO;
+  }
+  window.pmLoadPayInfo=loadPayInfo;
+  function qrUrl(path){var c=client();if(!c||!path)return '';try{return c.storage.from('payment-qr').getPublicUrl(path).data.publicUrl}catch(e){return ''}}
+  function transferBoxHtml(info,total){
+    info=info||{};
+    var details=info.transfer_details?'<pre class="pmTransferData">'+esc(info.transfer_details)+'</pre>':'';
+    var qr=info.qr_path?'<img class="pmTransferQr" alt="Código QR para pagar a Paw Mart" src="'+esc(qrUrl(info.qr_path))+'">':'';
+    var body=details||qr?details+qr:'<p>Te enviaremos los datos para la transferencia por correo o teléfono.</p>';
+    return '<div class="pmTransferBox"><b>Paga por transferencia'+(total!=null?' '+clp(total):'')+'</b>'+body+
+      '<p class="pmHint">Indica el código de tu pedido en el comentario de la transferencia. El pedido queda «Pendiente de pago» hasta que confirmemos que llegó.</p></div>';
+  }
+  var RC_TYPES={'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+  function receiptFormHtml(code){
+    return '<div class="pmReceipt" data-code="'+esc(code)+'"><small>¿Ya transferiste? Si quieres, sube el comprobante (foto o PDF, opcional):</small>'+
+      '<input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple><button type="button" class="navbtn">Enviar comprobante</button><p class="pmFieldMsg" aria-live="polite"></p></div>';
+  }
+  function bindReceiptForms(root,after){
+    root.querySelectorAll('.pmReceipt button').forEach(function(b){b.addEventListener('click',async function(){
+      var f=b.closest('.pmReceipt'),inp=f.querySelector('input[type=file]'),msg=f.querySelector('.pmFieldMsg'),files=Array.prototype.slice.call(inp.files);
+      if(!files.length){msg.textContent='Elige la foto o el PDF del comprobante.';return}
+      if(files.length>2){msg.textContent='Puedes subir hasta 2 archivos.';return}
+      for(var i=0;i<files.length;i++){if(!RC_TYPES[files[i].type]){msg.textContent='El comprobante debe ser PDF, JPG, PNG o WEBP.';return}if(files[i].size>5*1024*1024){msg.textContent='Cada archivo puede pesar hasta 5 MB.';return}}
+      var s=getSession(),c=client();if(!s||!c){msg.textContent='Inicia sesión para subir el comprobante.';return}
+      b.disabled=true;msg.textContent='Subiendo comprobante…';var paths=[];
+      try{for(var j=0;j<files.length;j++){var path=s.id+'/comprobante-'+Date.now()+'-'+j+'.'+RC_TYPES[files[j].type];
+        var up=await c.storage.from(RC_BUCKET).upload(path,files[j],{contentType:files[j].type,upsert:false});if(up.error)throw up.error;paths.push(path)}}
+      catch(err){if(paths.length)c.storage.from(RC_BUCKET).remove(paths).catch(function(){});b.disabled=false;msg.textContent=errMsg(err,'No pudimos subir el comprobante. Inténtalo nuevamente.');return}
+      var res=await c.rpc('attach_order_receipt',{p_code:f.getAttribute('data-code'),p_paths:paths});
+      if(res.error){c.storage.from(RC_BUCKET).remove(paths).catch(function(){});b.disabled=false;msg.textContent=errMsg(res.error,'No pudimos enviar el comprobante.');return}
+      f.innerHTML='<p class="pmOk">Comprobante recibido. Te avisaremos cuando confirmemos el pago.</p>';
+      if(after)after();
+    })});
+  }
+  function talcaLine(o){
+    var st={pending:'Esperando el pago',paid:'Pago confirmado: vamos a retirar tus productos',processing:'Retirando tus productos',
+      dispatched:'En camino a tu dirección',delivered:'Entregado',cancelled:'Cancelado',refunded:'Reembolsado'}[o.status_code]||o.status||'';
+    return '<p class="pmShip"><b>Despacho en Talca por Paw Mart:</b> '+esc(st)+' <small>('+clp(o.shipping)+')</small></p>';
+  }
+
   // ---- Recetas ----------------------------------------------------------
   var RX_BUCKET='prescriptions',RX_MAX=5*1024*1024,RX_TYPES={'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
   function rxCartNames(){
@@ -89,20 +134,27 @@
       '<p class="pmFieldMsg" id="coRutMsg" aria-live="polite"></p>'+
       '<div class="pmGrid2"><label>Correo<input id="coEmail" type="email" autocomplete="email" required maxlength="254"></label>'+
       '<label>Teléfono<input id="coPhone" type="tel" autocomplete="tel" required maxlength="30" placeholder="+56 9 1234 5678"></label></div>'+
-      '<div class="pmGrid2"><label>Región<select id="coRegion" required><option value="">Elige tu región</option></select></label>'+
+      '<div class="pmGrid2" id="coRegionRow"><label>Región<select id="coRegion" required><option value="">Elige tu región</option></select></label>'+
       '<label>Comuna<input id="coCommune" autocomplete="address-level2" required maxlength="80"></label></div>'+
       '<label>Dirección<input id="coAddress" autocomplete="street-address" required maxlength="200" placeholder="Calle, número, depto."></label>'+
       '<label>Indicaciones para el despacho (opcional)<input id="coNotes" maxlength="300"></label>'+
       '<div id="coQuote" class="pmQuote"><p class="pmHint">Elige tu región para ver el costo de despacho de cada vendedor.</p></div>'+
-      '<p class="notice">Aún no se cobra en línea: registramos tu pedido y Paw Mart te contactará para el pago. Cada vendedor despacha sus propios productos.</p>'+
+      '<p class="notice" id="coNotice">Aún no se cobra en línea: registramos tu pedido y Paw Mart te contactará para el pago. Cada vendedor despacha sus propios productos.</p>'+
       rxBlock+'<p class="pmFieldMsg" id="coMsg" aria-live="polite"></p>'+
       '<button class="green" type="submit" id="coSubmit" disabled>Registrar pedido</button></form>';
     var loginRx=$('pmCoLoginRx');if(loginRx)loginRx.addEventListener('click',function(){m.classList.remove('show');if(typeof closeModal==='function')closeModal('cartModal');if(typeof openAccount==='function')openAccount()});
     var login=$('pmCoLogin');if(login)login.addEventListener('click',function(){m.classList.remove('show');if(typeof closeModal==='function')closeModal('cartModal');if(typeof openAccount==='function')openAccount()});
     if(typeof closeModal==='function')closeModal('cartModal');
     m.classList.add('show');
-    var regions=await loadRegions(),sel=$('coRegion');
+    var both=await Promise.all([loadRegions(),loadPayInfo(true)]),regions=both[0],pay=both[1]||{},sel=$('coRegion');
     regions.forEach(function(r){var o=document.createElement('option');o.value=o.textContent=r;sel.appendChild(o)});
+    if(pay.local_delivery){
+      var town=pay.delivery_commune||'Talca';
+      sel.value='Maule';$('coCommune').value=town;$('coRegionRow').style.display='none';
+      $('coRegionRow').insertAdjacentHTML('afterend','<div class="pmTalca"><b>🚚 Despacho en '+esc(town)+': '+clp(pay.delivery_fee)+'</b><span>Por ahora despachamos solo en '+esc(town)+'. Nosotros retiramos tus productos en cada tienda y te los llevamos a tu dirección.</span></div>');
+      $('coNotice').textContent='Pagas por transferencia: al registrar el pedido te mostramos los datos para transferir. Tu pedido queda «Pendiente de pago» hasta que confirmemos la transferencia.';
+      $('coSubmit').textContent='Registrar pedido y ver datos de pago';
+    }
     if(session){
       var p=session.profile||{};
       $('coName').value=p.full_name||(session.name&&session.name!==session.email?session.name:'')||'';
@@ -113,6 +165,7 @@
     $('coRut').addEventListener('blur',function(){var n=normalizeRut(this.value);if(n)this.value=formatRut(n)});
     sel.addEventListener('change',refreshQuote);
     $('pmCheckoutForm').addEventListener('submit',submitCheckout);
+    if(pay.local_delivery)refreshQuote();
   }
 
   async function refreshQuote(){
@@ -122,6 +175,12 @@
     var r=await client().rpc('quote_shipping',{p_items:cartItems(),p_region:region});
     if(r.error){box.innerHTML='<p class="pmFieldMsg">'+esc(errMsg(r.error,'No pudimos calcular el despacho.'))+'</p>';return}
     var q=r.data||{};quoteState={ok:!!q.all_ship,quote:q};
+    if(q.delivery_mode==='talca'){
+      box.innerHTML='<div class="pmTotals"><span>Productos <b>'+clp(q.subtotal)+'</b></span><span>Despacho en '+esc(q.delivery_commune||'Talca')+' <b>'+clp(q.shipping)+'</b></span><span class="pmGrand">Total <b>'+clp(q.total)+'</b></span></div>';
+      btn.disabled=rxBlocked;
+      if(rxBlocked)box.insertAdjacentHTML('beforeend','<p class="pmFieldMsg">Inicia sesión para comprar los productos con receta, o quítalos de la canasta.</p>');
+      return;
+    }
     box.innerHTML='<table class="pmQuoteTable"><thead><tr><th>Vendedor</th><th>Productos</th><th>Despacho</th></tr></thead><tbody>'+
       (q.sellers||[]).map(function(s){
         var ship=!s.ships?'<span class="pmBad">No despacha a '+esc(region)+'</span>':s.cost_pending?'Por confirmar con el vendedor':
@@ -151,14 +210,27 @@
     btn.disabled=true;btn.textContent='Registrando…';
     if(rxNeeded){
       try{msg.textContent='Subiendo receta…';rxPaths=await rxUpload(rxFiles);msg.textContent=''}
-      catch(err){btn.disabled=false;btn.textContent='Registrar pedido';msg.textContent=errMsg(err,'No pudimos subir la receta. Inténtalo nuevamente.');return}
+      catch(err){btn.disabled=false;btn.textContent=PAYINFO&&PAYINFO.local_delivery?'Registrar pedido y ver datos de pago':'Registrar pedido';msg.textContent=errMsg(err,'No pudimos subir la receta. Inténtalo nuevamente.');return}
       buyer.prescription_paths=rxPaths;
     }
     var r=await client().rpc('create_order_checkout',{p_items:cartItems(),p_buyer:buyer});
-    btn.textContent='Registrar pedido';
+    btn.textContent=PAYINFO&&PAYINFO.local_delivery?'Registrar pedido y ver datos de pago':'Registrar pedido';
     if(r.error){rxRemove(rxPaths);btn.disabled=false;msg.textContent=errMsg(r.error,'No pudimos registrar tu pedido. Inténtalo nuevamente.');return}
     var d=r.data||{};
     cart=[];if(typeof updateCart==='function')updateCart();
+    if(d.delivery_mode==='talca'){
+      var bodyEl=$('pmCheckout').querySelector('.pmBody'),sess=getSession();
+      bodyEl.innerHTML='<div class="pmDone"><p class="pmDoneCode">Pedido <b>'+esc(d.code)+'</b></p>'+
+        '<p>Total: <b>'+clp(d.total)+'</b> ('+clp(d.subtotal)+' en productos y '+clp(d.shipping)+' de despacho en Talca).</p>'+
+        transferBoxHtml(PAYINFO,d.total)+
+        (d.guest?'<p class="pmHint">Si quieres enviarnos el comprobante por aquí, inicia sesión o crea tu cuenta con el correo '+esc(buyer.email)+'. Es opcional.</p>':receiptFormHtml(d.code))+
+        (d.prescription?'<p>Tu receta quedó por validar. Un médico veterinario la revisa antes del despacho; verás el resultado en «Mis pedidos».</p>':'')+
+        (d.guest?'<p>Guarda tu código. Puedes seguir el pedido con el código y tu correo en «Seguir mi pedido».</p>':'<p>Puedes revisarlo, y ver de nuevo los datos de pago, en «Mis pedidos».</p>')+
+        '<button class="green" type="button" id="pmDoneOk">Entendido</button></div>';
+      if(!d.guest&&sess)bindReceiptForms(bodyEl);
+      $('pmDoneOk').addEventListener('click',function(){$('pmCheckout').classList.remove('show')});
+      return;
+    }
     $('pmCheckout').querySelector('.pmBody').innerHTML=
       '<div class="pmDone"><p class="pmDoneCode">Pedido <b>'+esc(d.code)+'</b></p>'+
       '<p>Total: <b>'+clp(d.total)+'</b> ('+clp(d.subtotal)+' en productos y '+clp(d.shipping)+' de despacho).</p>'+
@@ -192,7 +264,9 @@
       var o=r.data;
       out.innerHTML='<article class="profileCase"><div class="profileCaseTop"><b>'+esc(o.code)+'</b><span>'+esc(o.status)+'</span></div>'+
         '<p><b>Fecha:</b> '+new Date(o.created_at).toLocaleString('es-CL')+' · <b>Total:</b> '+clp(o.total)+'</p>'+
-        (o.items||[]).map(function(i){return '<p>'+esc(i.quantity)+' × '+esc(i.product_name)+'</p>'}).join('')+shipmentsHtml(o.shipments)+'</article>';
+        (o.items||[]).map(function(i){return '<p>'+esc(i.quantity)+' × '+esc(i.product_name)+'</p>'}).join('')+
+        (o.delivery_mode==='talca'?talcaLine(o):shipmentsHtml(o.shipments))+'</article>';
+      if(o.delivery_mode==='talca'&&o.status_code==='pending'){var pi=await loadPayInfo();out.firstChild.insertAdjacentHTML('beforeend',transferBoxHtml(pi,o.total))}
     });
   }
   window.openTrackOrder=openTrack;
@@ -202,7 +276,7 @@
     var sec=$('ordersSection'),out=$('ordersContent');if(!sec||!out)return;sec.style.display='block';
     var session=getSession();if(!session||!client()){out.innerHTML='<p>Inicia sesión para ver tus pedidos.</p>';return}
     out.innerHTML='<p>Cargando…</p>';
-    var both=await Promise.all([client().rpc('list_my_orders'),client().rpc('list_my_order_prescriptions')]),r=both[0];
+    var both=await Promise.all([client().rpc('list_my_orders'),client().rpc('list_my_order_prescriptions'),loadPayInfo()]),r=both[0],pay=both[2];
     if(r.error){console.error(r.error);out.innerHTML='<p>No pudimos cargar tus pedidos. Recarga la página.</p>';return}
     var orders=r.data||[],rxBy={};
     (both[1].error?[]:(both[1].data||[])).forEach(function(x){(rxBy[x.code]=rxBy[x.code]||[]).push(x)});
@@ -211,8 +285,9 @@
         '<p><b>Fecha:</b> '+new Date(o.created_at).toLocaleString('es-CL')+' · <b>Total:</b> '+clp(o.total)+(o.shipping!=null?' <small>(incluye '+clp(o.shipping)+' de despacho)</small>':'')+'</p>'+
         (o.region?'<p><b>Despacho a:</b> '+esc(o.commune||'')+', '+esc(o.region)+'</p>':'')+
         (o.items||[]).map(function(i){return '<p>'+esc(i.quantity)+' × '+esc(i.product_name)+' · '+clp(i.unit_price)+' c/u</p>'}).join('')+
-        shipmentsHtml(o.shipments)+buyerRxHtml(o,rxBy[o.code]||[])+'</article>'}).join(''):'<p>Aún no tienes pedidos registrados.</p>';
-    bindRxFiles(out);
+        (o.delivery_mode==='talca'?talcaLine(o)+payHtml(o,pay):shipmentsHtml(o.shipments))+buyerRxHtml(o,rxBy[o.code]||[])+'</article>'}).join(''):'<p>Aún no tienes pedidos registrados.</p>';
+    bindRxFiles(out);bindReceiptForms(out);
+    out.querySelectorAll('[data-rcfile]').forEach(function(b){b.addEventListener('click',function(){if(window.pmOpenPrivateFile)window.pmOpenPrivateFile(RC_BUCKET,b.getAttribute('data-rcfile'))})});
     out.querySelectorAll('.pmRxResend button').forEach(function(b){b.addEventListener('click',async function(){
       var f=b.closest('.pmRxResend'),inp=f.querySelector('input[type=file]'),msg=f.querySelector('.pmFieldMsg'),files=Array.prototype.slice.call(inp.files);
       var bad=rxFilesError(files,1);if(bad){msg.textContent=bad;return}
@@ -224,6 +299,13 @@
     })});
     sec.scrollIntoView({behavior:'smooth',block:'start'});
   };
+
+  function payHtml(o,pay){
+    if(o.status_code!=='pending')return '';
+    var sent=(o.receipt_paths||[]).length?'<p class="pmOk">Comprobante enviado'+(o.receipt_uploaded_at?' el '+new Date(o.receipt_uploaded_at).toLocaleString('es-CL'):'')+'. '+
+      (o.receipt_paths||[]).map(function(f,i){return '<button type="button" class="pmLink" data-rcfile="'+esc(f)+'">Ver'+(o.receipt_paths.length>1?' '+(i+1):'')+'</button>'}).join(' · ')+'</p>':'';
+    return '<details class="pmPayDetails"><summary>Ver datos para transferir</summary>'+transferBoxHtml(pay,o.total)+'</details>'+sent+(sent?'':receiptFormHtml(o.code));
+  }
 
   function buyerRxHtml(o,list){
     if(!list.length)return '';
@@ -246,8 +328,9 @@
     if(!rows.length){out.innerHTML='<p>Aún no tienes ventas registradas.</p>';sec.scrollIntoView({behavior:'smooth',block:'start'});return}
     out.innerHTML=rows.map(function(o){
       var total=(o.items||[]).reduce(function(v,i){return v+(Number(i.line_total)||0)},0),sh=o.shipment,actions='';
-      var paid=['paid','processing','dispatched'].indexOf(o.status)>=0;
-      if(sh&&paid&&(sh.status==='pending'||sh.status==='preparing')){
+      var paid=['paid','processing','dispatched'].indexOf(o.status)>=0,talca=o.delivery_mode==='talca';
+      if(talca){}
+      else if(sh&&paid&&(sh.status==='pending'||sh.status==='preparing')){
         actions='<div class="pmShipForm" data-code="'+esc(o.code)+'">'+(sh.status==='pending'?'<button type="button" class="navbtn" data-act="preparing">Marcar en preparación</button>':'')+
           '<input placeholder="Empresa de transporte" maxlength="60" data-f="courier"><input placeholder="Número de seguimiento" maxlength="80" data-f="tracking">'+
           '<button type="button" class="green" data-act="shipped">Marcar como enviado</button></div>';
@@ -265,11 +348,11 @@
           (canReview&&rx.status!=='approved'?'<div class="pmRxActs"><button type="button" class="green" data-rxdec="approved">Aprobar receta</button>'+(rx.status==='pending'?'<button type="button" class="navbtn" data-rxdec="rejected">Rechazar receta</button>':'')+'</div>':'')+
           (rx.status!=='approved'?'<p class="pmHint">No podrás marcar el envío como enviado hasta que la receta esté aprobada (por tu tienda o por el equipo de Paw Mart).</p>':'')+'</div>';
       }
-      var shipLine=sh?'<p><b>Despacho:</b> '+esc(sh.status_label)+(sh.tracking_number?' · '+esc(sh.courier||'')+' '+esc(sh.tracking_number):'')+'</p>':'';
+      var shipLine=talca?payoutHtml(o):sh?'<p><b>Despacho:</b> '+esc(sh.status_label)+(sh.tracking_number?' · '+esc(sh.courier||'')+' '+esc(sh.tracking_number):'')+'</p>':'';
       return '<article class="profileCase"><div class="profileCaseTop"><b>'+esc(o.code)+'</b><span>'+esc(o.status_label)+'</span></div>'+
         '<p><b>Fecha:</b> '+new Date(o.created_at).toLocaleString('es-CL')+' · <b>Tus productos:</b> '+clp(total)+'</p>'+who+dest+
         (o.items||[]).map(function(i){return '<p>'+esc(i.quantity)+' × '+esc(i.product_name)+' · '+clp(i.unit_price)+' c/u</p>'}).join('')+
-        rxHtml+shipLine+(!paid&&o.status==='pending'?'<p class="pmHint">Prepara el envío cuando Paw Mart confirme el pago. Los datos de despacho aparecen al confirmarse.</p>':'')+actions+'<p class="pmFieldMsg" aria-live="polite"></p></article>'}).join('');
+        rxHtml+shipLine+(!talca&&!paid&&o.status==='pending'?'<p class="pmHint">Prepara el envío cuando Paw Mart confirme el pago. Los datos de despacho aparecen al confirmarse.</p>':'')+actions+'<p class="pmFieldMsg" aria-live="polite"></p></article>'}).join('');
     bindRxFiles(out);
     out.querySelectorAll('.pmRxLine button[data-rxdec]').forEach(function(b){b.addEventListener('click',async function(){
       var line=b.closest('.pmRxLine'),art=b.closest('.profileCase'),msg=art.querySelector('.pmFieldMsg'),dec=b.getAttribute('data-rxdec'),notes=null;
@@ -291,6 +374,32 @@
     sec.scrollIntoView({behavior:'smooth',block:'start'});
   };
 
+  function payoutHtml(o){
+    var p=o.payout||{},st={pending:'El comprador aún no paga. Te avisaremos cuando vayamos a retirar.',paid:'Pago del comprador confirmado: Paw Mart pasará a retirar estos productos.',
+      processing:'Paw Mart está retirando estos productos.',dispatched:'Productos retirados y en camino al comprador.',delivered:'Entregado al comprador.',
+      cancelled:'Pedido cancelado: no se retira.',refunded:'Pedido reembolsado.'}[o.status]||'';
+    var money=p.commission_percent==null?
+      '<p>Al retirar, Paw Mart te paga el precio de venta (<b>'+clp(p.base)+'</b>) menos la comisión de Paw Mart, que <b>aún no está definida</b>. Te avisaremos el monto antes del retiro.</p>':
+      '<p>Al retirar, Paw Mart te paga <b>'+clp(p.payout)+'</b>: precio de venta '+clp(p.base)+' menos comisión Paw Mart '+String(Number(p.commission_percent)).replace('.',',')+' % ('+clp(p.commission)+').</p>';
+    return '<div class="pmPayout"><p><b>Retiro en tu tienda por Paw Mart</b> · '+esc(st)+'</p>'+money+'<p class="pmHint">Tú no despachas: Paw Mart retira el producto, lo paga en tu tienda y lo entrega al comprador en Talca.</p></div>';
+  }
+
+  // ---- Condiciones de venta al publicar (comisión) --------------------
+  var TERMS=null;
+  async function loadTerms(){if(TERMS)return TERMS;var c=client();if(!c||!getSession())return null;var r=await c.rpc('get_seller_sale_terms');if(!r.error)TERMS=r.data||{};return TERMS}
+  async function renderPriceNote(){
+    var pp=$('pp');if(!pp)return;
+    var note=$('pmPriceNote');
+    if(!note){note=document.createElement('small');note.id='pmPriceNote';note.className='pmPriceNote';note.setAttribute('aria-live','polite');var after=$('po')||pp;after.parentNode.insertBefore(note,after.nextSibling);pp.addEventListener('input',renderPriceNote)}
+    var t=await loadTerms();if(!t){note.textContent='';return}
+    var price=Number(pp.value)||0,rate=t.commission_percent;
+    var how=t.local_delivery?'Por ahora Paw Mart retira tus productos en tu tienda, te los paga ahí y los entrega al comprador en '+(t.delivery_commune||'Talca')+'. ':'';
+    if(rate==null){note.innerHTML=esc(how)+'Te pagamos el precio de oferta menos la comisión de Paw Mart, que <b>aún no está definida</b>. Te avisaremos antes de cobrarla.';return}
+    var com=Math.round(price*Number(rate)/100);
+    note.innerHTML=esc(how)+'Comisión Paw Mart: <b>'+String(Number(rate)).replace('.',',')+' %</b>'+(price>0?' · Precio de venta '+clp(price)+' − comisión '+clp(com)+' = <b>recibirás '+clp(price-com)+' por unidad</b>.':'. Escribe el precio de oferta para ver cuánto recibirás por unidad.');
+  }
+  window.pmRenderPriceNote=renderPriceNote;
+
   // ---- Vendedor: configuración de despacho ----------------------------
   async function renderShippingSettings(){
     var panel=$('sellerPanel');if(!panel||panel.style.display==='none')return;
@@ -304,7 +413,8 @@
     var r=await client().rpc('get_my_shipping_settings');
     if(r.error){box.innerHTML='<h3>Despacho</h3><p class="pmFieldMsg">'+esc(errMsg(r.error,'No pudimos cargar tu despacho.'))+'</p>';box.removeAttribute('data-loaded');return}
     var s=r.data||{},mine=s.regions||[];
-    box.innerHTML='<h3>Despacho</h3><p class="pmHint">'+(s.configured?'Así ven los compradores tu despacho.':'Aún no configuras tu despacho: los compradores verán «Por confirmar con el vendedor». Elige tus regiones y tu costo.')+'</p>'+
+    var pay=await loadPayInfo();
+    box.innerHTML='<h3>Despacho</h3>'+(pay&&pay.local_delivery?'<p class="pmTalca"><b>Por ahora Paw Mart retira y entrega los pedidos en '+esc(pay.delivery_commune||'Talca')+'.</b><span>No necesitas despachar: esta configuración no se usa mientras tanto.</span></p>':'')+'<p class="pmHint">'+(s.configured?'Así ven los compradores tu despacho.':'Aún no configuras tu despacho: los compradores verán «Por confirmar con el vendedor». Elige tus regiones y tu costo.')+'</p>'+
       '<fieldset class="pmRegions"><legend>Regiones a las que despachas</legend><label class="pmAll"><input type="checkbox" id="shAll"> Todo Chile</label>'+
       (s.all_regions||[]).map(function(rg){return '<label><input type="checkbox" name="shRegion" value="'+esc(rg)+'"'+(mine.indexOf(rg)>=0?' checked':'')+'> '+esc(rg)+'</label>'}).join('')+'</fieldset>'+
       '<div class="pmGrid2"><label>Costo de despacho por pedido (CLP)<input id="shCost" type="number" min="0" step="1" value="'+esc(s.configured?s.cost:'')+'" placeholder="Ej: 3990"></label>'+
@@ -326,7 +436,7 @@
   window.pmRenderShippingSettings=renderShippingSettings;
   if(typeof renderSeller==='function'){
     var baseRenderSeller=renderSeller;
-    renderSeller=function(){var out=baseRenderSeller.apply(this,arguments);try{renderShippingSettings()}catch(e){console.error(e)}return out};
+    renderSeller=function(){var out=baseRenderSeller.apply(this,arguments);try{renderShippingSettings();renderPriceNote()}catch(e){console.error(e)}return out};
   }
 
   // ---- Enlaces «Seguir mi pedido» ------------------------------------
@@ -337,6 +447,10 @@
     if(fh&&!$('pmTrackFoot')){var f=document.createElement('button');f.type='button';f.id='pmTrackFoot';f.className='footerHelpButton';f.textContent='Seguir mi pedido';f.addEventListener('click',openTrack);fh.parentNode.insertBefore(f,fh.nextSibling)}
     var note=document.querySelector('#cartModal .notice');
     if(note)note.textContent='Puedes comprar con o sin cuenta. En el siguiente paso indicas tu RUT y dirección, y ves el despacho de cada vendedor.';
+    loadPayInfo().then(function(p){if(!p||!p.local_delivery)return;var town=p.delivery_commune||'Talca';
+      if(note)note.textContent='Puedes comprar con o sin cuenta. Despacho en '+town+' por '+clp(p.delivery_fee)+' y pago por transferencia.';
+      var intro=document.querySelector('.filterIntro p');if(intro)intro.textContent='Filtra por ciudad, tipo de producto, animal y etapa de vida. Por ahora despachamos solo en '+town+'.';
+    }).catch(function(){});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addTrackLinks);else addTrackLinks();
 
@@ -359,6 +473,14 @@
     '.pmRxBox{border:1px solid #c7d2fe;background:#eef2ff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}.pmRxBox p{margin:0;font-size:14px}.pmRxBox input[type=file]{min-height:0;padding:8px;background:#fff}'+
     '.pmRxLine{border-top:1px dashed #CBD5E1;margin-top:8px;padding-top:6px}.pmRxLine p{margin:4px 0}.pmRxActs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.pmRxActs .green{width:auto!important}'+
     '.pmRxSt{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}.pmRxSt.ok{background:#e7f2e9;color:#1d5a3a}.pmRxSt.warn{background:#fff2d8;color:#80551b}.pmRxSt.bad{background:#fde8e8;color:#8a1f1f}'+
-    '.pmRxResend{display:flex;flex-direction:column;gap:6px;margin-top:6px}.pmRxResend input{min-height:0}';
+    '.pmRxResend{display:flex;flex-direction:column;gap:6px;margin-top:6px}.pmRxResend input{min-height:0}'+
+    '.pmTalca{border:1px solid #bbf7d0;background:#f0fdf4;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;font-size:14px;margin:0}'+
+    '.pmTransferBox{border:1px solid #fde68a;background:#fffbeb;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;margin:10px 0}.pmTransferBox p{margin:0}'+
+    '.pmTransferData{white-space:pre-wrap;font:inherit;background:#fff;border:1px solid #fde68a;border-radius:8px;padding:10px;margin:0;user-select:all}'+
+    '.pmTransferQr{width:200px;max-width:100%;height:auto;border-radius:8px;background:#fff;align-self:flex-start}'+
+    '.pmReceipt{display:flex;flex-direction:column;gap:6px;margin-top:6px}.pmReceipt input{min-height:0}.pmReceipt .navbtn{align-self:flex-start}.pmOk{color:#166534;font-size:14px;margin:4px 0}'+
+    '.pmPayDetails summary{cursor:pointer;color:#0F766E;font-weight:600;margin:6px 0}'+
+    '.pmPayout{border:1px solid #bfdbfe;background:#eff6ff;border-radius:12px;padding:10px 12px;margin-top:8px}.pmPayout p{margin:4px 0;font-size:14px}'+
+    '.pmPriceNote{display:block;color:#334155;font-size:13px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;margin:4px 0}';
   document.head.appendChild(css);
 })();

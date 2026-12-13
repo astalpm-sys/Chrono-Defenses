@@ -50,7 +50,10 @@ body.themeA .speciesTiles button span{font-size:13px;color:var(--a-muted)}
 body.themeA .speciesTiles button:hover{border-color:var(--a-teal)}
 body.themeA .tileDog{background:#ECFDF5}body.themeA .tileCat{background:#FFF7ED}body.themeA .tileBird{background:#EFF6FF}
 body.themeA .tileRodent{background:#F5F3FF}body.themeA .tileRabbit{background:#FDF2F8}body.themeA .tileOther{background:#F0F9FF}
-body.themeA #cats{display:none!important}
+/* #cats envuelve el catálogo: solo se ocultan su título y las tarjetas antiguas */
+body.themeA #cats>h2,body.themeA #cats>.categories{display:none!important}
+body.themeA #cats{padding-top:0!important}
+body.themeA .cart{background:var(--a-teal)!important;color:#fff!important;box-shadow:0 6px 18px #0F766E40!important}
 
 /* Beneficios y Paw Points */
 body.themeA .benefits{margin:0 4% 24px!important;background:#fff!important;border:1px solid var(--a-border)!important;box-shadow:none!important;border-radius:16px!important}

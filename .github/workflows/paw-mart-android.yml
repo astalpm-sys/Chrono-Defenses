@@ -7,7 +7,7 @@ on:
     paths: ['android-paw-mart/**', '.github/workflows/paw-mart-android.yml']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -25,6 +25,16 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon bundleRelease assembleRelease
+      - name: Dejar el .aab sin firmar en la rama (para firmarlo aparte)
+        if: startsWith(github.ref_name, 'claude/')
+        run: |
+          mkdir -p salida-sin-firmar
+          cp app/build/outputs/bundle/release/*.aab salida-sin-firmar/paw-mart-sin-firmar.aab
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f salida-sin-firmar/paw-mart-sin-firmar.aab
+          git commit -m "Compilado Paw Mart .aab sin firmar [skip ci]"
+          git push origin HEAD:${{ github.ref_name }}
       - uses: actions/upload-artifact@v4
         with:
           name: paw-mart-sin-firmar

@@ -67,11 +67,13 @@
   }
   function talcaLine(o){
     var st={pending:'Esperando el pago',paid:'Pago confirmado: vamos a retirar tus productos',processing:'Retirando tus productos',
-      dispatched:'En camino a tu dirección',delivered:'Entregado',cancelled:'Cancelado',refunded:'Reembolsado'}[o.status_code]||o.status||'';
+      dispatched:'Retirado y en reparto según lo acordado',delivered:'Entregado',cancelled:'Cancelado',refunded:'Reembolsado'}[o.status_code]||o.status||'';
     return '<p class="pmShip"><b>Despacho en Talca por Paw Mart:</b> '+esc(st)+' <small>('+clp(o.shipping)+')</small></p>';
   }
 
   var WINDOWS=[['12-16','Entre 12 y 16 h'],['16-20','Entre 16 y 20 h'],['12-20','Cualquier hora entre 12 y 20 h'],['acordar','Otro horario (escríbelo en las indicaciones)']];
+  function codeBox(label,code,hint){return '<div class="pmCode"><span>'+esc(label)+'</span><b>'+esc(code)+'</b><small>'+esc(hint)+'</small></div>'}
+  function deliveryCodeHtml(o){return o.delivery_code?codeBox('Tu código de entrega',o.delivery_code,'Dáselo al repartidor de Paw Mart solo cuando recibas tu pedido. Con él se cierra la entrega.'):''}
   function windowLine(o){return o.delivery_window_label?'<p class="pmShip"><b>Horario de entrega:</b> '+esc(o.delivery_window_label)+'</p>':''}
 
   // ---- Mensajes del pedido (comprador ↔ Paw Mart) ----------------------
@@ -310,7 +312,7 @@
       out.innerHTML='<article class="profileCase"><div class="profileCaseTop"><b>'+esc(o.code)+'</b><span>'+esc(o.status)+'</span></div>'+
         '<p><b>Fecha:</b> '+new Date(o.created_at).toLocaleString('es-CL')+' · <b>Total:</b> '+clp(o.total)+'</p>'+
         (o.items||[]).map(function(i){return '<p>'+esc(i.quantity)+' × '+esc(i.product_name)+'</p>'}).join('')+
-        (o.delivery_mode==='talca'?talcaLine(o)+windowLine(o):shipmentsHtml(o.shipments))+'</article>';
+        (o.delivery_mode==='talca'?talcaLine(o)+windowLine(o)+deliveryCodeHtml(o):shipmentsHtml(o.shipments))+'</article>';
       if(o.delivery_mode==='talca'&&o.status_code==='pending'){var pi=await loadPayInfo();out.firstChild.insertAdjacentHTML('beforeend',transferBoxHtml(pi,o.total))}
       out.firstChild.insertAdjacentHTML('beforeend',msgsHtml(o,$('trEmail').value.trim()));openMsgs(out);
     });
@@ -331,7 +333,7 @@
         '<p><b>Fecha:</b> '+new Date(o.created_at).toLocaleString('es-CL')+' · <b>Total:</b> '+clp(o.total)+(o.shipping!=null?' <small>(incluye '+clp(o.shipping)+' de despacho)</small>':'')+'</p>'+
         (o.region?'<p><b>Despacho a:</b> '+esc(o.commune||'')+', '+esc(o.region)+'</p>':'')+
         (o.items||[]).map(function(i){return '<p>'+esc(i.quantity)+' × '+esc(i.product_name)+' · '+clp(i.unit_price)+' c/u</p>'}).join('')+
-        (o.delivery_mode==='talca'?talcaLine(o)+windowLine(o)+payHtml(o,pay):shipmentsHtml(o.shipments))+buyerRxHtml(o,rxBy[o.code]||[])+msgsHtml(o)+'</article>'}).join(''):'<p>Aún no tienes pedidos registrados.</p>';
+        (o.delivery_mode==='talca'?talcaLine(o)+windowLine(o)+deliveryCodeHtml(o)+payHtml(o,pay):shipmentsHtml(o.shipments))+buyerRxHtml(o,rxBy[o.code]||[])+msgsHtml(o)+'</article>'}).join(''):'<p>Aún no tienes pedidos registrados.</p>';
     bindRxFiles(out);bindReceiptForms(out);openMsgs(out);
     out.querySelectorAll('[data-rcfile]').forEach(function(b){b.addEventListener('click',function(){if(window.pmOpenPrivateFile)window.pmOpenPrivateFile(RC_BUCKET,b.getAttribute('data-rcfile'))})});
     out.querySelectorAll('.pmRxResend button').forEach(function(b){b.addEventListener('click',async function(){
@@ -422,12 +424,14 @@
 
   function payoutHtml(o){
     var p=o.payout||{},st={pending:'El comprador aún no paga. Te avisaremos cuando vayamos a retirar.',paid:'Pago del comprador confirmado: Paw Mart pasará a retirar estos productos.',
-      processing:'Paw Mart está retirando estos productos.',dispatched:'Productos retirados y en camino al comprador.',delivered:'Entregado al comprador.',
+      processing:o.picked_up_at?'Productos retirados.':'Paw Mart está retirando los productos del pedido.',dispatched:'Productos retirados y en camino al comprador.',delivered:'Entregado al comprador.',
       cancelled:'Pedido cancelado: no se retira.',refunded:'Pedido reembolsado.'}[o.status]||'';
     var money=p.commission_percent==null?
       '<p>Al retirar, Paw Mart te paga el precio de venta (<b>'+clp(p.base)+'</b>) menos la comisión de Paw Mart, que <b>aún no está definida</b>. Te avisaremos el monto antes del retiro.</p>':
       '<p>Al retirar, Paw Mart te paga <b>'+clp(p.payout)+'</b>: precio de venta '+clp(p.base)+' menos comisión Paw Mart '+String(Number(p.commission_percent)).replace('.',',')+' % ('+clp(p.commission)+').</p>';
-    return '<div class="pmPayout"><p><b>Retiro en tu tienda por Paw Mart</b> · '+esc(st)+'</p>'+money+'<p class="pmHint">Tú no despachas: Paw Mart retira el producto, lo paga en tu tienda y lo entrega al comprador en Talca.</p></div>';
+    var code=o.pickup_code?codeBox('Código de retiro',o.pickup_code,'Dáselo al repartidor de Paw Mart cuando retire y te pague estos productos. Con él queda confirmado el retiro.'):
+      o.picked_up_at?'<p class="pmOk">Retiro confirmado: '+new Date(o.picked_up_at).toLocaleString('es-CL')+'</p>':'';
+    return '<div class="pmPayout"><p><b>Retiro en tu tienda por Paw Mart</b> · '+esc(st)+'</p>'+code+money+'<p class="pmHint">Tú no despachas: Paw Mart retira el producto, lo paga en tu tienda y lo entrega al comprador en Talca.</p></div>';
   }
 
   // ---- Condiciones de venta al publicar (comisión) --------------------
@@ -527,6 +531,7 @@
     '.pmReceipt{display:flex;flex-direction:column;gap:6px;margin-top:6px}.pmReceipt input{min-height:0}.pmReceipt .navbtn{align-self:flex-start}.pmOk{color:#166534;font-size:14px;margin:4px 0}'+
     '.pmPayDetails summary{cursor:pointer;color:#0F766E;font-weight:600;margin:6px 0}'+
     '.pmPayout{border:1px solid #bfdbfe;background:#eff6ff;border-radius:12px;padding:10px 12px;margin-top:8px}.pmPayout p{margin:4px 0;font-size:14px}'+
+    '.pmCode{display:flex;flex-direction:column;gap:2px;border:2px dashed #0F766E;background:#f0fdfa;border-radius:12px;padding:10px 12px;margin:8px 0;max-width:420px}.pmCode span{font-size:13px;font-weight:600;color:#0F766E}.pmCode b{font-size:26px;letter-spacing:6px;font-variant-numeric:tabular-nums}.pmCode small{color:#334155}'+
     '.pmMsgs{border-top:1px dashed #CBD5E1;margin-top:8px;padding-top:6px}.pmMsgs summary{cursor:pointer;color:#0F766E;font-weight:600;margin:4px 0}'+
     '.pmMsgList{display:flex;flex-direction:column;gap:6px;margin:6px 0}.pmMsg{border-radius:10px;padding:8px 10px;font-size:14px;max-width:92%}.pmMsg p{margin:0}'+
     '.pmMsgPm{background:#f0fdf4;border:1px solid #bbf7d0;align-self:flex-start}.pmMsgMe{background:#f1f5f9;border:1px solid #e2e8f0;align-self:flex-end}'+

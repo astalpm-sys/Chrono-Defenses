@@ -1,0 +1,34 @@
+name: Paw Mart Android (compilar .aab sin firmar)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['android-paw-mart/**', '.github/workflows/paw-mart-android.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-paw-mart
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compilar
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paw-mart-sin-firmar
+          path: |
+            android-paw-mart/app/build/outputs/bundle/release/*.aab
+            android-paw-mart/app/build/outputs/apk/release/*.apk
+          retention-days: 7
